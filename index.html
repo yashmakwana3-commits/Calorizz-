@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ThaliTrack" />
+  <meta name="theme-color" content="#14532d" />
+  <title>ThaliTrack — Indian & Global Calorie AI Coach</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2314532d'/%3E%3Ccircle cx='90' cy='90' r='52' fill='none' stroke='%23f0fdf4' stroke-width='10'/%3E%3Ccircle cx='90' cy='90' r='22' fill='%2316a34a'/%3E%3Ccircle cx='60' cy='60' r='9' fill='%23f0fdf4'/%3E%3Ccircle cx='120' cy='60' r='9' fill='%23f59e0b'/%3E%3Ccircle cx='60' cy='120' r='9' fill='%23ef4444'/%3E%3Ccircle cx='120' cy='120' r='9' fill='%230d9488'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2314532d'/%3E%3Ccircle cx='90' cy='90' r='52' fill='none' stroke='%23f0fdf4' stroke-width='10'/%3E%3Ccircle cx='90' cy='90' r='22' fill='%2316a34a'/%3E%3Ccircle cx='60' cy='60' r='9' fill='%23f0fdf4'/%3E%3Ccircle cx='120' cy='60' r='9' fill='%23f59e0b'/%3E%3Ccircle cx='60' cy='120' r='9' fill='%23ef4444'/%3E%3Ccircle cx='120' cy='120' r='9' fill='%230d9488'/%3E%3C/svg%3E" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: '#14532d',
+            brandBright: '#16a34a',
+            sage: '#f0fdf4',
+            protein: '#0d9488',
+            carbs: '#d97706',
+            fat: '#dc2626'
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Inter"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-page: #f4f6f4;
+      --bg-shell: #f8faf8;
+      --bg-card: #ffffff;
+      --border: #e5eae5;
+      --text: #11181c;
+      --muted: #64748b;
+      --brand: #14532d;
+      --brand-bright: #16a34a;
+      --sage: #f0fdf4;
+    }
+    html.dark {
+      --bg-page: #050806;
+      --bg-shell: #0b110d;
+      --bg-card: #131b16;
+      --border: #1f2e24;
+      --text: #f1f5f2;
+      --muted: #94a39b;
+      --brand: #22c55e;
+      --brand-bright: #16a34a;
+      --sage: #112217;
+    }
+
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      overscroll-behavior-y: none;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg-shell);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 520px) {
+      body { display: flex; justify-content: center; align-items: flex-start; padding: 14px 0; }
+      .app-shell {
+        max-width: 430px;
+        min-height: calc(100dvh - 28px);
+        max-height: calc(100dvh - 28px);
+        border-radius: 42px;
+        box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.35), 0 0 0 8px #18221d;
+        overflow: hidden;
+      }
+    }
+
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 2px 10px rgba(20, 83, 45, 0.04);
+    }
+
+    .tab-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 6px);
+    }
+    @media (min-width: 520px) { .tab-bar { position: sticky; } }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.22s ease-out forwards; }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-up { animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes scanLine {
+      0% { top: 8%; opacity: 0.85; }
+      50% { top: 88%; opacity: 1; }
+      100% { top: 8%; opacity: 0.85; }
+    }
+    .scan-line {
+      position: absolute; left: 5%; right: 5%; height: 3px; border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #22c55e, #f59e0b, transparent);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.85);
+      animation: scanLine 1.9s ease-in-out infinite;
+    }
+
+    input[type="range"] { accent-color: #16a34a; }
+    .btn-press { transition: transform 0.12s ease; }
+    .btn-press:active { transform: scale(0.96); }
+  </style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+  <main class="app-scroll" id="mainScroll">
+    <div id="viewContainer" class="px-4 pt-3 pb-4"></div>
+  </main>
+
+  <!-- 5-Tab iOS Bottom Navigation -->
+  <nav class="tab-bar" aria-label="Primary Navigation">
+    <div class="grid grid-cols-5 items-end px-2 pt-1.5 pb-1">
+      <button data-tab="today" class="nav-btn btn-press flex flex-col items-center justify-center min-h-[48px] text-[10px] font-semibold">
+        <i data-lucide="home" class="w-5 h-5 mb-0.5"></i><span>Today</span>
+      </button>
+      <button data-tab="menu" class="nav-btn btn-press flex flex-col items-center justify-center min-h-[48px] text-[10px] font-semibold">
+        <i data-lucide="utensils" class="w-5 h-5 mb-0.5"></i><span>Menu</span>
+      </button>
+      <div class="flex flex-col items-center justify-center relative -mt-6">
+        <button data-tab="scan" class="nav-fab btn-press w-14 h-14 rounded-full bg-[#14532d] text-white shadow-xl flex items-center justify-center border-4 border-[var(--bg-shell)]" aria-label="AI Scan">
+          <i data-lucide="camera" class="w-6 h-6"></i>
+        </button>
+        <span class="text-[10px] font-bold text-[#14532d] dark:text-emerald-400 mt-0.5">Scan</span>
+      </div>
+      <button data-tab="coach" class="nav-btn btn-press flex flex-col items-center justify-center min-h-[48px] text-[10px] font-semibold">
+        <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i><span>Coach</span>
+      </button>
+      <button data-tab="profile" class="nav-btn btn-press flex flex-col items-center justify-center min-h-[48px] text-[10px] font-semibold">
+        <i data-lucide="user" class="w-5 h-5 mb-0.5"></i><span>Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Bottom Sheet Modal -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] hidden items-end justify-center">
+    <div id="modalSheet" class="w-full max-w-[430px] rounded-t-3xl max-h-[92dvh] overflow-y-auto p-5 pb-8 sheet-up shadow-2xl border-t border-[var(--border)]" style="background: var(--bg-card); color: var(--text);">
+      <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-3.5"></div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-[60] bg-[#0f1712] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl hidden items-center gap-2 border border-emerald-500/30">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText">Saved</span>
+  </div>
+</div>
+
+<input type="file" id="jsonImportInput" accept="application/json" class="hidden" />
+
+<script>
+/*************************************************************************
+ * 1. COMPACT TUPLE FOOD DATABASE (382 REAL INDIAN + GLOBAL-IN-INDIA ITEMS)
+ * Format: [name, cuisine, servingLabel, kcal, P, C, F, fiber, sugar, sodiumMg, priceINR, diet, tagsCsv]
+ *************************************************************************/
+const CUISINES = [
+  'All', 'Momos & NE', 'Indo-Chinese', 'Japanese & Korean', 'Italian & Cafe',
+  'Fast Food & Chains', 'Mexican & Middle East', 'North Indian', 'South Indian',
+  'West & East', 'Street & Chaat', 'Non-Veg & Tandoor', 'Drinks & Desserts',
+  'Fitness & Hostel', 'My Saved'
+];
+
+const RAW_FOOD_TUPLES = [
+  // === 1. MOMOS & TIBETAN / NORTH-EAST (26) ===
+  ['Steamed Veg Momo', 'Momos & NE', '1 pc (35g)', 45, 1.2, 7.6, 1.1, 0.9, 0.4, 130, 10, 'vegan', 'street,hostel,global'],
+  ['Steamed Veg Momos (Plate)', 'Momos & NE', '6 pcs (210g)', 272, 7.0, 45.6, 6.6, 5.4, 2.4, 780, 60, 'vegan', 'street,global'],
+  ['Steamed Paneer Momo', 'Momos & NE', '1 pc (38g)', 71, 3.0, 7.2, 3.2, 0.6, 0.4, 140, 15, 'veg', 'street,global'],
+  ['Steamed Paneer Momos (Plate)', 'Momos & NE', '6 pcs (228g)', 425, 18.0, 43.2, 19.2, 3.6, 2.4, 840, 80, 'veg', 'street,high-protein,global'],
+  ['Steamed Chicken Momo', 'Momos & NE', '1 pc (38g)', 58, 3.3, 6.8, 1.8, 0.4, 0.3, 145, 15, 'nonveg', 'street,global'],
+  ['Steamed Chicken Momos (Plate)', 'Momos & NE', '6 pcs (228g)', 351, 20.0, 40.8, 10.8, 2.4, 1.8, 870, 90, 'nonveg', 'street,high-protein,global'],
+  ['Steamed Chicken Momos (Full)', 'Momos & NE', '8 pcs (304g)', 468, 26.4, 54.4, 14.4, 3.2, 2.4, 1160, 120, 'nonveg', 'street,high-protein,global'],
+  ['Pan-Fried Veg Momos', 'Momos & NE', '6 pcs (225g)', 340, 7.2, 46.5, 13.5, 5.2, 2.5, 810, 80, 'vegan', 'street,global'],
+  ['Pan-Fried Paneer Momos', 'Momos & NE', '6 pcs (240g)', 490, 18.2, 44.0, 25.8, 3.6, 2.4, 870, 100, 'veg', 'street,high-protein,global'],
+  ['Pan-Fried Chicken Momos', 'Momos & NE', '6 pcs (240g)', 415, 20.2, 41.2, 18.2, 2.4, 1.8, 900, 110, 'nonveg', 'street,high-protein,global'],
+  ['Deep-Fried Veg Momos', 'Momos & NE', '6 pcs (235g)', 410, 7.0, 46.8, 21.2, 5.0, 2.4, 820, 75, 'vegan', 'street,global'],
+  ['Deep-Fried Paneer Momos', 'Momos & NE', '6 pcs (250g)', 548, 17.8, 44.2, 32.5, 3.4, 2.3, 890, 95, 'veg', 'street,global'],
+  ['Deep-Fried Chicken Momos', 'Momos & NE', '6 pcs (250g)', 482, 19.8, 41.5, 25.4, 2.3, 1.8, 910, 105, 'nonveg', 'street,high-protein,global'],
+  ['Kurkure Veg Momos', 'Momos & NE', '6 pcs (265g)', 495, 8.2, 58.0, 25.4, 4.8, 2.6, 940, 110, 'veg', 'street,global'],
+  ['Kurkure Paneer Momos', 'Momos & NE', '6 pcs (275g)', 615, 19.0, 54.0, 35.2, 3.4, 2.6, 990, 130, 'veg', 'street,high-protein,global'],
+  ['Kurkure Chicken Momos', 'Momos & NE', '6 pcs (275g)', 565, 21.5, 52.0, 29.5, 2.6, 2.2, 1020, 140, 'nonveg', 'street,high-protein,global'],
+  ['Tandoori Veg Momos', 'Momos & NE', '6 pcs (255g)', 395, 9.2, 46.0, 18.5, 4.8, 2.8, 860, 120, 'veg', 'street,global'],
+  ['Tandoori Paneer Momos', 'Momos & NE', '6 pcs (270g)', 535, 20.4, 44.0, 30.2, 3.6, 2.8, 920, 140, 'veg', 'street,high-protein,global'],
+  ['Tandoori Chicken Momos', 'Momos & NE', '6 pcs (270g)', 470, 22.8, 42.0, 22.8, 2.6, 2.2, 950, 150, 'nonveg', 'street,high-protein,global'],
+  ['Afghani Gravy Momos', 'Momos & NE', '6 pcs (290g)', 590, 14.5, 48.0, 38.0, 3.4, 4.2, 940, 150, 'veg', 'street,global'],
+  ['Corn & Cheese Momos', 'Momos & NE', '6 pcs (235g)', 435, 12.2, 48.0, 21.5, 3.6, 4.5, 880, 110, 'veg', 'street,global'],
+  ['Chilli Garlic Momos', 'Momos & NE', '6 pcs (250g)', 420, 8.2, 50.5, 20.2, 4.6, 5.2, 1040, 110, 'vegan', 'street,global'],
+  ['Veg Thukpa (Noodle Soup)', 'Momos & NE', '1 bowl (400g)', 265, 8.4, 44.0, 5.6, 5.2, 3.8, 880, 100, 'vegan', 'global,hostel'],
+  ['Chicken Thukpa (Noodle Soup)', 'Momos & NE', '1 bowl (420g)', 340, 22.5, 42.0, 8.2, 4.1, 3.4, 920, 130, 'nonveg', 'high-protein,global'],
+  ['Red Chilli Momo Chutney', 'Momos & NE', '2 tbsp (30g)', 22, 0.5, 3.8, 0.6, 0.8, 1.4, 240, 0, 'vegan', 'street,global'],
+  ['Momo Mayo Dip', 'Momos & NE', '1 tbsp (15g)', 96, 0.2, 0.6, 10.2, 0, 0.4, 95, 0, 'egg', 'street,global'],
+
+  // === 2. INDO-CHINESE & PAN-ASIAN (30) ===
+  ['Veg Chowmein / Hakka Noodles', 'Indo-Chinese', '1 plate (280g)', 389, 9.0, 58.0, 13.4, 4.8, 3.6, 980, 90, 'vegan', 'street,global'],
+  ['Chicken Chowmein', 'Indo-Chinese', '1 plate (320g)', 521, 22.0, 56.0, 22.8, 4.2, 3.4, 1120, 140, 'nonveg', 'high-protein,global'],
+  ['Egg Chowmein', 'Indo-Chinese', '1 plate (300g)', 465, 15.2, 56.5, 19.2, 4.4, 3.2, 1050, 110, 'egg', 'high-protein,global'],
+  ['Schezwan Veg Noodles', 'Indo-Chinese', '1 plate (290g)', 428, 9.2, 60.5, 16.4, 5.0, 4.8, 1210, 110, 'vegan', 'street,global'],
+  ['Chilli Garlic Noodles', 'Indo-Chinese', '1 plate (285g)', 412, 9.0, 59.0, 15.2, 4.6, 4.0, 1140, 110, 'vegan', 'global'],
+  ['Veg Manchurian Dry', 'Indo-Chinese', '8 balls (220g)', 325, 6.2, 38.0, 16.5, 4.4, 6.2, 960, 120, 'vegan', 'street,global'],
+  ['Veg Manchurian Gravy', 'Indo-Chinese', '1 bowl (260g)', 340, 6.4, 42.0, 16.2, 4.6, 7.8, 1080, 130, 'vegan', 'global'],
+  ['Chicken Manchurian', 'Indo-Chinese', '1 bowl (260g)', 410, 22.8, 28.0, 22.4, 2.8, 6.4, 1120, 180, 'nonveg', 'high-protein,global'],
+  ['Chilli Paneer Dry', 'Indo-Chinese', '1 plate (220g)', 445, 20.5, 22.0, 30.8, 2.4, 5.8, 980, 190, 'veg', 'high-protein,global'],
+  ['Chilli Paneer Gravy', 'Indo-Chinese', '1 bowl (260g)', 465, 20.8, 26.5, 30.4, 2.8, 7.2, 1110, 200, 'veg', 'high-protein,global'],
+  ['Chilli Chicken Dry', 'Indo-Chinese', '1 plate (220g)', 385, 27.5, 19.5, 21.8, 2.2, 5.4, 1040, 210, 'nonveg', 'high-protein,global'],
+  ['Chilli Chicken Gravy', 'Indo-Chinese', '1 bowl (260g)', 412, 27.8, 25.0, 21.9, 2.5, 7.1, 1160, 220, 'nonveg', 'high-protein,global'],
+  ['Honey Chilli Potato', 'Indo-Chinese', '1 plate (220g)', 418, 4.2, 64.0, 16.5, 4.2, 18.4, 860, 130, 'vegan', 'street,global'],
+  ['Chilli Potato', 'Indo-Chinese', '1 plate (210g)', 365, 4.0, 52.0, 15.8, 4.1, 6.8, 840, 110, 'vegan', 'street,global'],
+  ['Veg Fried Rice', 'Indo-Chinese', '1 plate (280g)', 375, 7.8, 59.0, 11.8, 3.6, 2.4, 890, 100, 'vegan', 'global'],
+  ['Egg Fried Rice', 'Indo-Chinese', '1 plate (300g)', 448, 14.5, 58.5, 17.2, 3.4, 2.2, 960, 120, 'egg', 'high-protein,global'],
+  ['Chicken Fried Rice', 'Indo-Chinese', '1 plate (320g)', 495, 24.2, 57.0, 18.4, 3.2, 2.4, 1040, 150, 'nonveg', 'high-protein,global'],
+  ['Schezwan Fried Rice', 'Indo-Chinese', '1 plate (290g)', 418, 8.2, 61.5, 15.4, 3.9, 3.8, 1180, 120, 'vegan', 'global'],
+  ['Triple Schezwan Fried Rice', 'Indo-Chinese', '1 plate (360g)', 545, 12.4, 78.0, 20.5, 5.2, 5.6, 1380, 170, 'vegan', 'global'],
+  ['Veg Spring Roll', 'Indo-Chinese', '2 pcs (130g)', 295, 5.2, 36.0, 14.4, 3.4, 2.8, 620, 80, 'vegan', 'street,global'],
+  ['Chicken Spring Roll', 'Indo-Chinese', '2 pcs (140g)', 338, 13.8, 34.0, 16.2, 2.6, 2.4, 680, 110, 'nonveg', 'high-protein,global'],
+  ['Crispy Corn', 'Indo-Chinese', '1 plate (180g)', 318, 5.4, 42.5, 14.2, 4.1, 5.8, 720, 140, 'vegan', 'global'],
+  ['Gobi Manchurian Dry', 'Indo-Chinese', '1 plate (210g)', 298, 5.8, 36.5, 14.5, 4.8, 5.2, 880, 120, 'vegan', 'street,global'],
+  ['Dragon Chicken', 'Indo-Chinese', '1 plate (220g)', 435, 25.0, 24.5, 26.2, 2.2, 8.6, 1080, 230, 'nonveg', 'high-protein,global'],
+  ['Veg Dim Sum (Crystal)', 'Indo-Chinese', '4 pcs (140g)', 195, 4.8, 31.0, 5.4, 3.2, 1.8, 540, 160, 'vegan', 'global'],
+  ['Chicken Dim Sum', 'Indo-Chinese', '4 pcs (150g)', 242, 14.2, 28.0, 7.8, 1.8, 1.4, 590, 190, 'nonveg', 'high-protein,global'],
+  ['Veg Manchow Soup', 'Indo-Chinese', '1 bowl (250ml)', 142, 3.2, 19.5, 5.6, 2.6, 3.2, 860, 80, 'vegan', 'global'],
+  ['Hot & Sour Soup', 'Indo-Chinese', '1 bowl (250ml)', 118, 3.6, 16.0, 4.2, 2.4, 2.8, 910, 85, 'vegan', 'global'],
+  ['Sweet Corn Soup', 'Indo-Chinese', '1 bowl (250ml)', 135, 3.4, 22.8, 3.2, 2.2, 5.6, 720, 80, 'vegan', 'global'],
+  ['Thai Green Curry w/ Rice', 'Indo-Chinese', '1 bowl (340g)', 485, 11.4, 54.0, 24.8, 4.8, 6.4, 920, 260, 'vegan', 'global'],
+
+  // === 3. JAPANESE & KOREAN (22) ===
+  ['Maggi 2-Minute Masala', 'Japanese & Korean', '1 pack (70g dry)', 312, 6.2, 46.8, 11.2, 1.8, 1.4, 820, 14, 'veg', 'hostel,global'],
+  ['Double Cheese Maggi', 'Japanese & Korean', '1 bowl (290g)', 455, 14.2, 48.0, 22.8, 1.8, 2.2, 1140, 45, 'veg', 'hostel,global'],
+  ['Egg Maggi (1 egg)', 'Japanese & Korean', '1 bowl (310g)', 390, 12.5, 47.4, 16.5, 1.8, 1.7, 890, 25, 'egg', 'hostel,high-protein,global'],
+  ['Maggi Atta Noodles', 'Japanese & Korean', '1 pack (73g dry)', 294, 7.6, 44.5, 9.4, 4.8, 1.6, 760, 25, 'veg', 'hostel,global'],
+  ['Shin Ramyun (Korean)', 'Japanese & Korean', '1 pack (120g dry)', 500, 10.0, 79.0, 16.0, 3.8, 4.5, 1790, 110, 'vegan', 'hostel,global'],
+  ['Buldak Hot Chicken Ramen', 'Japanese & Korean', '1 pack (140g dry)', 530, 12.0, 85.0, 16.0, 3.5, 7.0, 1280, 130, 'nonveg', 'hostel,global'],
+  ['Buldak Carbonara Ramen', 'Japanese & Korean', '1 pack (130g dry)', 550, 8.0, 84.0, 20.0, 2.8, 5.2, 1330, 140, 'veg', 'hostel,global'],
+  ['Indomie Mi Goreng', 'Japanese & Korean', '1 pack (85g dry)', 380, 8.0, 54.0, 14.0, 2.2, 6.0, 830, 65, 'vegan', 'hostel,global'],
+  ['Nissin Cup Noodles Masala', 'Japanese & Korean', '1 cup (70g dry)', 318, 6.4, 45.2, 12.4, 1.9, 2.8, 940, 50, 'veg', 'hostel,global'],
+  ['Chicken Shoyu Ramen Bowl', 'Japanese & Korean', '1 bowl (480g)', 545, 29.0, 68.0, 16.8, 4.2, 4.8, 1420, 380, 'nonveg', 'high-protein,global'],
+  ['Veg Miso Ramen Bowl', 'Japanese & Korean', '1 bowl (460g)', 465, 14.5, 69.0, 14.2, 6.4, 5.2, 1340, 340, 'vegan', 'global'],
+  ['California Sushi Roll', 'Japanese & Korean', '8 pcs (240g)', 360, 11.2, 56.0, 10.4, 3.4, 8.2, 680, 390, 'nonveg', 'global'],
+  ['Veg Avocado Sushi Maki', 'Japanese & Korean', '6 pcs (180g)', 255, 4.8, 42.0, 7.4, 4.2, 5.8, 490, 290, 'vegan', 'global'],
+  ['Salmon Nigiri', 'Japanese & Korean', '4 pcs (140g)', 248, 16.4, 31.0, 6.2, 0.8, 4.2, 420, 420, 'nonveg', 'high-protein,global'],
+  ['Spicy Tuna Sushi Roll', 'Japanese & Korean', '6 pcs (190g)', 290, 16.0, 38.0, 8.2, 1.8, 5.4, 580, 390, 'nonveg', 'high-protein,global'],
+  ['Kimchi Fried Rice', 'Japanese & Korean', '1 bowl (300g)', 420, 11.0, 62.0, 14.0, 4.8, 5.2, 1180, 280, 'veg', 'global'],
+  ['Veg Bibimbap Bowl', 'Japanese & Korean', '1 bowl (380g)', 475, 14.8, 69.0, 15.2, 7.4, 6.8, 920, 360, 'egg', 'high-protein,global'],
+  ['Chicken Bibimbap Bowl', 'Japanese & Korean', '1 bowl (400g)', 560, 31.0, 67.0, 18.0, 6.2, 6.5, 980, 420, 'nonveg', 'high-protein,global'],
+  ['Korean Corn Dog (Cheese)', 'Japanese & Korean', '1 pc (145g)', 385, 12.4, 41.0, 18.8, 1.8, 9.2, 690, 180, 'veg', 'street,global'],
+  ['Tteokbokki (Spicy Rice Cake)', 'Japanese & Korean', '1 bowl (220g)', 340, 6.2, 68.0, 4.4, 2.2, 14.0, 1120, 240, 'vegan', 'global'],
+  ['Korean Fried Chicken', 'Japanese & Korean', '4 pcs (220g)', 490, 29.0, 28.0, 28.5, 1.4, 11.0, 1080, 290, 'nonveg', 'high-protein,global'],
+  ['Salted Edamame Pods', 'Japanese & Korean', '1 bowl (120g)', 148, 13.8, 11.2, 6.2, 6.4, 2.4, 340, 220, 'vegan', 'high-protein,global'],
+
+  // === 4. ITALIAN & CAFE (28) ===
+  ['Margherita Pizza Slice (Med)', 'Italian & Cafe', '1 slice (95g)', 215, 8.8, 26.5, 8.2, 1.6, 2.4, 460, 65, 'veg', 'global'],
+  ['Regular Margherita Pizza', 'Italian & Cafe', '4 slices (300g)', 688, 28.0, 84.0, 26.4, 5.2, 7.6, 1480, 210, 'veg', 'global'],
+  ['Peppy Paneer Pizza Slice', 'Italian & Cafe', '1 med slice (110g)', 268, 11.8, 28.0, 12.0, 2.0, 2.8, 560, 95, 'veg', 'global'],
+  ['Farmhouse Pizza Slice', 'Italian & Cafe', '1 med slice (112g)', 242, 9.6, 28.8, 9.8, 2.4, 3.0, 520, 95, 'veg', 'global'],
+  ['Indi Tandoori Paneer Slice', 'Italian & Cafe', '1 med slice (115g)', 275, 12.2, 28.5, 12.4, 2.1, 3.2, 590, 100, 'veg', 'global'],
+  ['Double Cheese Margherita Slice', 'Italian & Cafe', '1 med slice (110g)', 282, 12.4, 27.0, 13.8, 1.6, 2.6, 580, 90, 'veg', 'global'],
+  ['Chicken Dominator Slice', 'Italian & Cafe', '1 med slice (120g)', 305, 16.5, 27.5, 14.2, 1.8, 2.8, 680, 120, 'nonveg', 'high-protein,global'],
+  ['Indi Chicken Tikka Slice', 'Italian & Cafe', '1 med slice (115g)', 278, 15.2, 27.2, 11.8, 1.9, 2.9, 610, 110, 'nonveg', 'high-protein,global'],
+  ['Thin Crust Veggie Slice', 'Italian & Cafe', '1 med slice (80g)', 182, 7.4, 20.5, 7.8, 2.0, 2.2, 410, 85, 'veg', 'global'],
+  ['Garlic Breadsticks', 'Italian & Cafe', '2 pcs (85g)', 235, 6.4, 32.0, 9.2, 1.8, 2.2, 440, 65, 'veg', 'global'],
+  ['Stuffed Garlic Bread (Half)', 'Italian & Cafe', '4 pcs (140g)', 395, 12.5, 48.0, 17.2, 2.6, 3.8, 760, 100, 'veg', 'global'],
+  ['White Sauce Alfredo Pasta (Veg)', 'Italian & Cafe', '1 bowl (280g)', 485, 14.2, 54.0, 23.8, 3.2, 5.4, 820, 220, 'veg', 'global'],
+  ['White Sauce Alfredo (Chicken)', 'Italian & Cafe', '1 bowl (310g)', 565, 28.5, 53.0, 26.8, 3.0, 5.2, 890, 270, 'nonveg', 'high-protein,global'],
+  ['Red Sauce Arrabiata (Veg)', 'Italian & Cafe', '1 bowl (280g)', 365, 10.8, 62.0, 8.2, 5.4, 7.8, 780, 190, 'vegan', 'global'],
+  ['Red Sauce Arrabiata (Chicken)', 'Italian & Cafe', '1 bowl (310g)', 445, 25.0, 61.0, 11.4, 5.2, 7.4, 840, 240, 'nonveg', 'high-protein,global'],
+  ['Pink Sauce Pasta', 'Italian & Cafe', '1 bowl (290g)', 435, 12.6, 57.0, 17.5, 4.2, 6.8, 810, 220, 'veg', 'global'],
+  ['Pesto Penne Pasta', 'Italian & Cafe', '1 bowl (280g)', 468, 12.8, 52.0, 23.4, 3.8, 3.2, 720, 260, 'veg', 'global'],
+  ['Aglio e Olio Pasta', 'Italian & Cafe', '1 bowl (260g)', 395, 9.8, 52.0, 16.5, 3.4, 2.2, 580, 220, 'vegan', 'global'],
+  ['Mac & Cheese', 'Italian & Cafe', '1 bowl (270g)', 510, 18.2, 51.0, 25.8, 2.4, 6.2, 920, 250, 'veg', 'global'],
+  ['Veg Lasagna', 'Italian & Cafe', '1 slice (260g)', 440, 16.5, 42.0, 22.8, 4.4, 6.8, 860, 280, 'veg', 'global'],
+  ['Chicken Lasagna', 'Italian & Cafe', '1 slice (280g)', 495, 26.8, 40.0, 25.2, 3.2, 6.2, 910, 320, 'nonveg', 'high-protein,global'],
+  ['Mushroom Risotto', 'Italian & Cafe', '1 bowl (280g)', 415, 10.4, 54.0, 17.2, 3.0, 3.1, 740, 310, 'veg', 'global'],
+  ['Caesar Salad (Chicken)', 'Italian & Cafe', '1 bowl (240g)', 340, 24.5, 14.0, 20.5, 3.8, 3.2, 680, 260, 'nonveg', 'high-protein,global'],
+  ['Butter Croissant', 'Italian & Cafe', '1 pc (65g)', 268, 5.4, 29.5, 14.2, 1.5, 5.8, 240, 140, 'veg', 'global'],
+  ['Avocado Toast', 'Italian & Cafe', '1 slice (120g)', 245, 5.8, 24.0, 14.2, 6.2, 2.4, 340, 220, 'vegan', 'global'],
+  ['French Toast', 'Italian & Cafe', '2 pcs (160g)', 348, 12.2, 42.0, 14.5, 2.2, 14.8, 420, 180, 'egg', 'global'],
+  ['Pancakes w/ Maple Syrup', 'Italian & Cafe', '2 pcs (150g)', 360, 7.8, 58.0, 10.4, 1.8, 24.0, 480, 190, 'veg', 'global'],
+  ['Belgian Waffle w/ Nutella', 'Italian & Cafe', '1 pc (160g)', 495, 8.6, 62.0, 23.8, 2.6, 28.0, 390, 220, 'veg', 'global'],
+
+  // === 5. FAST FOOD & CHAINS IN INDIA (28) ===
+  ["McDonald's McAloo Tikki", 'Fast Food & Chains', '1 burger (146g)', 353, 8.0, 50.0, 14.0, 4.2, 7.5, 620, 65, 'veg', 'street,global'],
+  ['McSpicy Paneer Burger', 'Fast Food & Chains', '1 burger (198g)', 615, 20.0, 54.0, 35.0, 3.8, 8.2, 1180, 199, 'veg', 'high-protein,global'],
+  ['McSpicy Chicken Burger', 'Fast Food & Chains', '1 burger (190g)', 495, 22.0, 46.0, 25.0, 3.2, 7.4, 1040, 199, 'nonveg', 'high-protein,global'],
+  ['Veg Maharaja Mac', 'Fast Food & Chains', '1 burger (285g)', 832, 22.0, 92.0, 41.0, 7.4, 12.5, 1680, 245, 'veg', 'global'],
+  ['Chicken McGrill Burger', 'Fast Food & Chains', '1 burger (152g)', 358, 16.5, 38.0, 15.2, 3.2, 6.2, 720, 115, 'nonveg', 'high-protein,global'],
+  ['McVeggie Burger', 'Fast Food & Chains', '1 burger (168g)', 402, 10.2, 54.0, 16.0, 4.8, 8.0, 780, 139, 'veg', 'global'],
+  ['Subway 6" Aloo Patty', 'Fast Food & Chains', '1 sub (245g)', 415, 11.4, 62.0, 13.5, 6.2, 7.8, 820, 210, 'veg', 'global'],
+  ['Subway 6" Paneer Tikka', 'Fast Food & Chains', '1 sub (250g)', 455, 21.8, 50.0, 18.2, 5.4, 7.4, 940, 260, 'veg', 'high-protein,global'],
+  ['Subway 6" Chicken Teriyaki', 'Fast Food & Chains', '1 sub (260g)', 418, 28.4, 54.0, 9.2, 5.2, 12.4, 980, 290, 'nonveg', 'high-protein,global'],
+  ['Subway 6" Veggie Delite', 'Fast Food & Chains', '1 sub (200g)', 265, 9.2, 46.0, 4.2, 5.8, 6.4, 490, 190, 'vegan', 'global'],
+  ['KFC Hot & Crispy Chicken', 'Fast Food & Chains', '1 pc (110g)', 295, 19.5, 12.0, 19.0, 0.8, 0.4, 640, 119, 'nonveg', 'high-protein,global'],
+  ['KFC Zinger Burger', 'Fast Food & Chains', '1 burger (195g)', 485, 24.5, 42.0, 24.0, 2.8, 6.8, 1080, 209, 'nonveg', 'high-protein,global'],
+  ['KFC Chicken Popcorn (Med)', 'Fast Food & Chains', '1 box (120g)', 365, 21.0, 22.0, 21.5, 1.4, 1.2, 820, 169, 'nonveg', 'high-protein,global'],
+  ['French Fries (Medium)', 'Fast Food & Chains', '1 pack (115g)', 335, 4.2, 44.0, 16.0, 4.0, 0.4, 290, 99, 'vegan', 'street,global'],
+  ['French Fries (Large)', 'Fast Food & Chains', '1 pack (155g)', 450, 5.6, 59.0, 21.5, 5.4, 0.6, 390, 129, 'vegan', 'street,global'],
+  ['Peri-Peri Masala Fries', 'Fast Food & Chains', '1 pack (125g)', 365, 4.4, 47.0, 17.8, 4.2, 1.6, 620, 129, 'vegan', 'street,global'],
+  ['Chicken Nuggets', 'Fast Food & Chains', '6 pcs (100g)', 272, 15.2, 16.5, 16.0, 1.2, 0.8, 560, 149, 'nonveg', 'high-protein,global'],
+  ['Veg Cheese Nuggets', 'Fast Food & Chains', '6 pcs (105g)', 285, 7.4, 26.0, 16.8, 2.4, 2.2, 540, 129, 'veg', 'global'],
+  ['Cheese Corn Balls', 'Fast Food & Chains', '5 pcs (110g)', 318, 8.2, 29.0, 18.8, 2.0, 3.2, 580, 130, 'veg', 'global'],
+  ['Veg Club Sandwich', 'Fast Food & Chains', '1 full (210g)', 415, 11.2, 48.0, 19.5, 4.2, 5.4, 780, 120, 'veg', 'global'],
+  ['Grilled Veg Cheese Sandwich', 'Fast Food & Chains', '1 full (160g)', 365, 11.8, 38.0, 18.5, 3.6, 4.2, 690, 90, 'veg', 'street,hostel'],
+  ['Bombay Masala Toast Sandwich', 'Fast Food & Chains', '1 full (180g)', 338, 7.4, 44.0, 14.5, 4.8, 3.6, 640, 60, 'veg', 'street'],
+  ['Chicken Mayo Sandwich', 'Fast Food & Chains', '1 full (175g)', 410, 21.0, 34.0, 21.0, 2.4, 3.8, 720, 120, 'nonveg', 'high-protein,global'],
+  ['Veg Kathi Roll', 'Fast Food & Chains', '1 roll (190g)', 365, 8.2, 46.0, 16.2, 4.8, 4.2, 680, 80, 'veg', 'street,hostel'],
+  ['Paneer Kathi Roll', 'Fast Food & Chains', '1 roll (220g)', 465, 18.5, 44.0, 23.8, 4.0, 4.2, 740, 110, 'veg', 'street,high-protein'],
+  ['Chicken Kathi Roll', 'Fast Food & Chains', '1 roll (220g)', 440, 24.5, 42.0, 19.2, 3.6, 3.8, 780, 120, 'nonveg', 'street,high-protein'],
+  ['Egg Roll (Single)', 'Fast Food & Chains', '1 roll (195g)', 385, 13.8, 43.0, 17.5, 3.4, 3.6, 690, 60, 'egg', 'street,high-protein,hostel'],
+  ['Bakery Veg Puff / Pattie', 'Fast Food & Chains', '1 pc (90g)', 268, 4.2, 26.5, 16.2, 2.2, 1.8, 420, 25, 'veg', 'street,hostel'],
+
+  // === 6. MEXICAN & MIDDLE EASTERN (18) ===
+  ['Chicken Shawarma Roll', 'Mexican & Middle East', '1 roll (220g)', 485, 26.5, 42.0, 23.2, 3.8, 3.6, 920, 120, 'nonveg', 'street,high-protein,global'],
+  ['Chicken Shawarma Plate', 'Mexican & Middle East', '1 plate (340g)', 650, 42.0, 46.0, 32.0, 5.4, 4.8, 1180, 220, 'nonveg', 'high-protein,global'],
+  ['Paneer Shawarma Roll', 'Mexican & Middle East', '1 roll (220g)', 515, 19.2, 44.0, 28.8, 4.2, 4.2, 890, 130, 'veg', 'high-protein,global'],
+  ['Falafel Wrap (Hummus)', 'Mexican & Middle East', '1 wrap (230g)', 440, 12.8, 56.0, 18.2, 8.6, 4.4, 780, 150, 'vegan', 'global'],
+  ['Crispy Falafel Balls', 'Mexican & Middle East', '4 pcs (100g)', 265, 9.2, 28.0, 12.8, 5.4, 1.8, 460, 120, 'vegan', 'global'],
+  ['Hummus w/ 1 Pita Bread', 'Mexican & Middle East', '100g + 1 pita', 345, 11.4, 46.0, 12.8, 6.2, 2.2, 540, 160, 'vegan', 'global'],
+  ['Chicken Seekh Kebab Roll', 'Mexican & Middle East', '1 roll (210g)', 460, 24.0, 39.0, 22.8, 3.2, 3.4, 880, 130, 'nonveg', 'high-protein,global'],
+  ['Veg Burrito', 'Mexican & Middle East', '1 wrap (300g)', 495, 14.2, 68.0, 18.5, 9.4, 4.8, 920, 220, 'veg', 'global'],
+  ['Grilled Chicken Burrito Bowl', 'Mexican & Middle East', '1 bowl (380g)', 545, 34.5, 58.0, 19.2, 8.6, 4.6, 860, 280, 'nonveg', 'high-protein,global'],
+  ['Veg Quesadilla', 'Mexican & Middle East', '2 halves (210g)', 465, 15.8, 44.0, 24.8, 4.6, 3.6, 840, 210, 'veg', 'global'],
+  ['Chicken Quesadilla', 'Mexican & Middle East', '2 halves (230g)', 520, 29.0, 42.0, 26.2, 4.2, 3.4, 890, 250, 'nonveg', 'high-protein,global'],
+  ['Veg Soft Tacos', 'Mexican & Middle East', '2 pcs (180g)', 310, 8.6, 42.0, 12.2, 6.2, 3.2, 580, 180, 'veg', 'global'],
+  ['Chicken Tacos', 'Mexican & Middle East', '2 pcs (195g)', 365, 21.0, 38.0, 14.5, 5.2, 3.0, 620, 220, 'nonveg', 'high-protein,global'],
+  ['Nachos w/ Cheese & Salsa', 'Mexican & Middle East', '1 plate (180g)', 480, 10.4, 54.0, 24.8, 4.8, 4.6, 780, 220, 'veg', 'global'],
+  ['Tomato Salsa Dip', 'Mexican & Middle East', '3 tbsp (45g)', 18, 0.7, 3.8, 0.1, 0.9, 2.2, 210, 30, 'vegan', 'global'],
+  ['Guacamole', 'Mexican & Middle East', '3 tbsp (45g)', 72, 0.9, 3.8, 6.5, 3.0, 0.4, 140, 80, 'vegan', 'global'],
+  ['Fattoush Salad', 'Mexican & Middle East', '1 bowl (200g)', 195, 4.2, 21.0, 10.6, 4.4, 3.8, 420, 180, 'vegan', 'global'],
+  ['Mutton Doner Wrap', 'Mexican & Middle East', '1 wrap (230g)', 540, 26.8, 41.0, 29.8, 3.4, 3.6, 980, 180, 'nonveg', 'high-protein,global'],
+
+  // === 7. NORTH INDIAN (48) ===
+  ['Phulka / Plain Wheat Roti', 'North Indian', '1 pc (35g)', 90, 2.9, 18.2, 0.7, 2.5, 0.2, 10, 6, 'vegan', 'hostel'],
+  ['Wheat Roti w/ 1 tsp Ghee', 'North Indian', '1 pc (40g)', 135, 2.9, 18.2, 5.2, 2.5, 0.2, 12, 10, 'veg', 'hostel'],
+  ['Tandoori Roti (Plain)', 'North Indian', '1 pc (60g)', 155, 4.8, 31.0, 1.2, 3.4, 0.4, 180, 15, 'vegan', ''],
+  ['Butter Naan', 'North Indian', '1 pc (90g)', 285, 7.6, 44.0, 8.8, 2.2, 2.4, 420, 40, 'veg', ''],
+  ['Garlic Naan', 'North Indian', '1 pc (95g)', 305, 7.8, 45.0, 10.2, 2.4, 2.4, 440, 50, 'veg', ''],
+  ['Lachha Paratha', 'North Indian', '1 pc (85g)', 290, 6.2, 38.0, 12.5, 3.2, 0.8, 320, 45, 'veg', ''],
+  ['Rumali Roti', 'North Indian', '1 pc (60g)', 165, 4.9, 32.5, 1.5, 1.8, 0.4, 160, 20, 'vegan', ''],
+  ['Missi Roti', 'North Indian', '1 pc (65g)', 178, 6.8, 28.0, 4.2, 4.4, 0.8, 210, 30, 'veg', ''],
+  ['Makki ki Roti', 'North Indian', '1 pc (75g)', 185, 3.6, 36.0, 2.8, 3.8, 0.4, 120, 25, 'vegan', ''],
+  ['Plain Tawa Paratha', 'North Indian', '1 pc (60g)', 196, 4.4, 27.5, 7.4, 3.1, 0.4, 180, 15, 'veg', 'hostel'],
+  ['Aloo Paratha', 'North Indian', '1 med (120g)', 290, 6.2, 41.0, 11.2, 4.2, 1.0, 390, 35, 'veg', 'hostel'],
+  ['Paneer Paratha', 'North Indian', '1 med (135g)', 345, 14.2, 36.0, 15.8, 3.6, 1.1, 420, 60, 'veg', 'high-protein,hostel'],
+  ['Gobhi Paratha', 'North Indian', '1 med (120g)', 248, 6.0, 35.0, 9.2, 4.5, 1.6, 360, 40, 'veg', 'hostel'],
+  ['Mooli Paratha', 'North Indian', '1 med (120g)', 235, 5.4, 34.0, 8.6, 4.2, 1.8, 340, 40, 'veg', ''],
+  ['Bhatura (Fried)', 'North Indian', '1 pc (90g)', 295, 6.8, 38.0, 12.8, 1.8, 2.0, 340, 30, 'veg', 'street'],
+  ['Poori / Puri', 'North Indian', '2 pcs (70g)', 238, 4.6, 28.0, 11.8, 2.8, 0.4, 190, 20, 'vegan', ''],
+  ['Steamed White Rice', 'North Indian', '1 katori (150g)', 195, 3.9, 42.5, 0.4, 0.6, 0.1, 5, 10, 'vegan', 'hostel'],
+  ['Steamed Brown Rice', 'North Indian', '1 katori (150g)', 172, 3.8, 36.0, 1.4, 2.8, 0.2, 6, 18, 'vegan', ''],
+  ['Jeera Rice', 'North Indian', '1 katori (150g)', 228, 4.0, 40.2, 5.4, 0.9, 0.2, 280, 30, 'veg', 'hostel'],
+  ['Veg Pulao', 'North Indian', '1 plate (220g)', 310, 6.8, 51.0, 8.5, 4.0, 1.8, 510, 60, 'veg', 'hostel'],
+  ['Moong Dal Khichdi', 'North Indian', '1 bowl (250g)', 265, 9.8, 45.0, 4.9, 5.2, 0.8, 420, 35, 'veg', 'hostel'],
+  ['Toor / Arhar Dal Tadka', 'North Indian', '1 katori (150g)', 148, 7.2, 19.0, 4.6, 4.5, 1.0, 390, 25, 'veg', 'hostel'],
+  ['Dal Fry', 'North Indian', '1 katori (150g)', 165, 7.4, 19.5, 6.2, 4.4, 1.2, 420, 35, 'veg', ''],
+  ['Moong Dal (Home Style)', 'North Indian', '1 katori (150g)', 122, 7.8, 17.2, 2.4, 4.2, 0.8, 310, 20, 'veg', 'hostel'],
+  ['Masoor Dal (Red Lentil)', 'North Indian', '1 katori (150g)', 128, 8.1, 18.5, 2.2, 4.6, 0.9, 320, 20, 'vegan', 'hostel'],
+  ['Chana Dal', 'North Indian', '1 katori (150g)', 168, 8.6, 22.8, 4.6, 6.2, 1.2, 360, 25, 'veg', ''],
+  ['Dal Makhani', 'North Indian', '1 katori (160g)', 285, 8.4, 24.0, 17.2, 5.6, 2.6, 560, 80, 'veg', ''],
+  ['Rajma Masala', 'North Indian', '1 katori (150g)', 172, 8.1, 23.8, 4.9, 6.5, 1.8, 440, 35, 'vegan', 'hostel'],
+  ['Rajma Chawal (Bowl)', 'North Indian', '1 bowl (320g)', 395, 14.2, 68.0, 6.8, 9.5, 2.0, 580, 60, 'veg', 'hostel,high-protein'],
+  ['Chole / Chana Masala', 'North Indian', '1 katori (150g)', 188, 8.4, 25.2, 5.9, 6.8, 2.1, 490, 35, 'vegan', 'hostel'],
+  ['Chole Chawal (Bowl)', 'North Indian', '1 bowl (320g)', 425, 13.8, 70.0, 9.4, 8.8, 2.5, 640, 60, 'veg', 'hostel,high-protein'],
+  ['Kadhi Pakora', 'North Indian', '1 katori (180g)', 178, 5.4, 16.2, 10.1, 2.1, 3.0, 490, 30, 'veg', ''],
+  ['Sarson da Saag', 'North Indian', '1 katori (160g)', 148, 4.6, 11.2, 9.6, 4.8, 2.1, 380, 45, 'veg', ''],
+  ['Palak Paneer', 'North Indian', '1 katori (160g)', 240, 12.2, 8.6, 17.2, 3.4, 1.8, 490, 80, 'veg', 'high-protein'],
+  ['Paneer Butter Masala', 'North Indian', '1 katori (180g)', 380, 14.2, 14.0, 29.8, 1.8, 5.8, 620, 110, 'veg', 'high-protein'],
+  ['Kadhai Paneer', 'North Indian', '1 katori (160g)', 275, 13.0, 10.2, 20.4, 2.6, 2.8, 520, 95, 'veg', 'high-protein'],
+  ['Shahi Paneer', 'North Indian', '1 katori (160g)', 310, 10.8, 13.2, 23.8, 1.5, 5.2, 560, 100, 'veg', ''],
+  ['Matar Paneer', 'North Indian', '1 katori (160g)', 225, 10.8, 13.2, 14.4, 3.4, 3.2, 490, 80, 'veg', ''],
+  ['Paneer Bhurji', 'North Indian', '1 katori (120g)', 248, 14.8, 5.6, 18.4, 1.2, 1.8, 390, 65, 'veg', 'high-protein,hostel'],
+  ['Malai Kofta', 'North Indian', '1 katori (170g)', 340, 7.8, 22.4, 24.5, 2.8, 6.2, 590, 110, 'veg', ''],
+  ['Aloo Gobi (Dry)', 'North Indian', '1 katori (130g)', 128, 2.8, 16.2, 5.8, 3.2, 2.1, 360, 25, 'vegan', 'hostel'],
+  ['Bhindi Masala', 'North Indian', '1 katori (120g)', 106, 2.4, 10.5, 6.2, 3.8, 1.9, 340, 25, 'vegan', ''],
+  ['Mix Veg Sabzi', 'North Indian', '1 katori (140g)', 132, 3.2, 14.0, 6.9, 3.9, 3.1, 380, 30, 'vegan', 'hostel'],
+  ['Baingan Bharta', 'North Indian', '1 katori (150g)', 118, 2.1, 11.8, 6.9, 4.2, 3.4, 370, 25, 'vegan', ''],
+  ['Soya Chunk Curry', 'North Indian', '1 katori (160g)', 218, 24.0, 18.0, 5.4, 6.2, 1.8, 420, 25, 'vegan', 'high-protein,hostel'],
+  ['Veg Biryani', 'North Indian', '1 plate (280g)', 415, 9.2, 64.0, 13.5, 4.8, 2.2, 720, 120, 'veg', ''],
+  ['Boondi Raita', 'North Indian', '1 katori (120g)', 112, 4.2, 9.8, 6.2, 0.4, 5.2, 240, 20, 'veg', ''],
+  ['Plain Curd / Dahi', 'North Indian', '1 katori (150g)', 94, 5.1, 6.9, 5.2, 0, 6.5, 60, 15, 'veg', 'hostel'],
+
+  // === 8. SOUTH INDIAN (30) ===
+  ['Idli (Steamed Rice Cake)', 'South Indian', '1 pc (50g)', 55, 1.8, 11.2, 0.3, 0.8, 0.2, 95, 10, 'vegan', 'hostel'],
+  ['2 Idlis w/ Sambar & Chutney', 'South Indian', '1 plate (240g)', 224, 7.4, 41.0, 3.1, 3.8, 1.9, 510, 40, 'vegan', 'hostel'],
+  ['Rava Idli', 'South Indian', '2 pcs (140g)', 215, 5.8, 34.0, 6.2, 2.2, 1.4, 380, 45, 'veg', ''],
+  ['Thatte Idli', 'South Indian', '1 large (120g)', 142, 4.4, 28.5, 0.9, 1.8, 0.4, 210, 35, 'vegan', ''],
+  ['Mini Podi Idli (Ghee)', 'South Indian', '1 plate (160g)', 265, 6.4, 39.0, 9.2, 3.2, 1.4, 460, 60, 'veg', ''],
+  ['Plain Sada Dosa', 'South Indian', '1 dosa (90g)', 130, 3.4, 24.0, 2.2, 1.6, 0.6, 260, 35, 'vegan', ''],
+  ['Masala Dosa', 'South Indian', '1 dosa (220g)', 420, 8.2, 62.0, 15.2, 4.6, 2.6, 680, 65, 'vegan', 'street'],
+  ['Mysore Masala Dosa', 'South Indian', '1 dosa (235g)', 468, 8.8, 63.0, 19.8, 4.8, 3.2, 740, 80, 'veg', 'street'],
+  ['Ghee Roast Dosa', 'South Indian', '1 dosa (115g)', 265, 3.8, 28.0, 15.2, 1.6, 0.8, 340, 70, 'veg', ''],
+  ['Rava Dosa', 'South Indian', '1 dosa (110g)', 210, 4.8, 32.0, 6.8, 2.0, 1.0, 360, 60, 'vegan', ''],
+  ['Pesarattu (Green Moong Dosa)', 'South Indian', '1 dosa (100g)', 168, 8.2, 24.0, 4.2, 4.8, 1.2, 280, 45, 'vegan', ''],
+  ['Neer Dosa', 'South Indian', '2 pcs (100g)', 124, 2.4, 26.0, 1.0, 1.2, 0.4, 180, 35, 'vegan', ''],
+  ['Set Dosa', 'South Indian', '2 pcs (140g)', 240, 6.2, 42.0, 5.2, 2.4, 1.2, 340, 50, 'vegan', ''],
+  ['Onion Uttapam', 'South Indian', '1 pc (160g)', 264, 6.8, 43.0, 7.1, 3.2, 2.8, 460, 55, 'vegan', ''],
+  ['Plain Uttapam', 'South Indian', '1 pc (130g)', 218, 5.8, 38.0, 4.6, 2.4, 1.4, 380, 45, 'vegan', ''],
+  ['Medu Vada', 'South Indian', '1 pc (55g)', 149, 3.6, 15.8, 8.1, 1.8, 0.4, 245, 20, 'vegan', 'street'],
+  ['Sambar', 'South Indian', '1 katori (150ml)', 98, 4.1, 14.2, 2.6, 3.4, 2.2, 380, 15, 'vegan', 'hostel'],
+  ['Coconut Chutney', 'South Indian', '2 tbsp (30g)', 68, 0.9, 2.8, 6.0, 1.8, 1.0, 140, 10, 'vegan', ''],
+  ['Tomato Chutney', 'South Indian', '2 tbsp (30g)', 36, 0.7, 4.8, 1.6, 0.8, 2.2, 160, 10, 'vegan', ''],
+  ['Rava / Suji Upma', 'South Indian', '1 plate (180g)', 248, 5.8, 39.4, 7.4, 2.8, 1.8, 450, 30, 'veg', 'hostel'],
+  ['Lemon Rice', 'South Indian', '1 plate (200g)', 285, 5.4, 44.0, 9.8, 2.6, 1.2, 420, 40, 'vegan', 'hostel'],
+  ['Curd Rice (Thayir Sadam)', 'South Indian', '1 bowl (220g)', 240, 6.5, 41.0, 5.4, 1.2, 3.1, 320, 40, 'veg', 'hostel'],
+  ['Tamarind Rice (Puliyogare)', 'South Indian', '1 plate (200g)', 310, 5.6, 46.0, 11.4, 3.2, 3.8, 490, 45, 'vegan', ''],
+  ['Bisibele Bath', 'South Indian', '1 bowl (250g)', 335, 9.4, 52.0, 10.2, 5.4, 2.8, 580, 60, 'veg', ''],
+  ['Ven Pongal', 'South Indian', '1 bowl (220g)', 318, 8.2, 44.0, 12.2, 2.8, 0.8, 460, 50, 'veg', ''],
+  ['Appam (Plain)', 'South Indian', '2 pcs (100g)', 178, 3.2, 35.0, 2.6, 1.4, 2.2, 220, 40, 'vegan', ''],
+  ['Malabar Parotta', 'South Indian', '1 pc (90g)', 295, 5.8, 39.0, 12.8, 1.8, 1.2, 340, 25, 'veg', 'street'],
+  ['Hyderabadi Chicken Biryani', 'South Indian', '1 plate (340g)', 521, 28.0, 58.0, 19.6, 3.4, 2.1, 860, 180, 'nonveg', 'high-protein'],
+  ['Hyderabadi Mutton Biryani', 'South Indian', '1 plate (350g)', 615, 29.5, 59.0, 28.8, 3.2, 2.2, 920, 240, 'nonveg', 'high-protein'],
+  ['South Indian Filter Coffee', 'South Indian', '1 cup (150ml)', 84, 2.4, 11.2, 3.1, 0, 9.2, 28, 25, 'veg', ''],
+
+  // === 9. WEST & EAST INDIAN REGIONAL (28) ===
+  ['Kanda Poha (w/ peanuts)', 'West & East', '1 plate (180g)', 250, 5.4, 42.0, 6.8, 3.2, 2.1, 410, 30, 'vegan', 'hostel'],
+  ['Batata Poha', 'West & East', '1 plate (190g)', 268, 4.8, 45.0, 7.6, 3.4, 2.2, 430, 30, 'vegan', 'hostel'],
+  ['Sabudana Khichdi', 'West & East', '1 plate (180g)', 318, 4.8, 54.0, 9.4, 1.9, 1.2, 390, 40, 'vegan', ''],
+  ['Sabudana Vada', 'West & East', '2 pcs (110g)', 315, 3.8, 44.0, 13.8, 2.2, 1.4, 380, 40, 'vegan', 'street'],
+  ['Khaman Dhokla', 'West & East', '2 pcs (80g)', 148, 5.4, 22.4, 4.2, 2.2, 3.8, 390, 25, 'vegan', 'street'],
+  ['Khandvi', 'West & East', '4 rolls (100g)', 162, 6.2, 18.0, 7.4, 2.4, 1.8, 360, 40, 'veg', ''],
+  ['Methi Thepla', 'West & East', '2 pcs (90g)', 276, 7.6, 38.0, 10.2, 5.2, 1.6, 420, 25, 'veg', 'hostel'],
+  ['Fafda & Jalebi', 'West & East', '100g combo', 425, 6.8, 58.0, 18.6, 2.8, 24.0, 490, 60, 'veg', 'street'],
+  ['Undhiyu', 'West & East', '1 katori (160g)', 210, 5.8, 22.0, 11.4, 5.8, 4.2, 440, 80, 'vegan', ''],
+  ['Handvo', 'West & East', '1 slice (120g)', 235, 7.4, 31.0, 9.2, 4.2, 2.4, 410, 45, 'veg', ''],
+  ['Vada Pav', 'West & East', '1 pc (145g)', 290, 6.2, 42.0, 10.8, 3.4, 2.6, 540, 20, 'vegan', 'street,hostel'],
+  ['Pav Bhaji (2 butter pav)', 'West & East', '1 plate (320g)', 450, 10.2, 62.0, 18.2, 6.8, 6.4, 880, 90, 'veg', 'street'],
+  ['Misal Pav', 'West & East', '1 plate (310g)', 465, 13.8, 61.0, 18.4, 8.2, 4.8, 920, 70, 'vegan', 'street,high-protein'],
+  ['Kutchi Dabeli', 'West & East', '1 pc (140g)', 315, 6.4, 46.0, 11.8, 3.8, 7.4, 520, 25, 'vegan', 'street'],
+  ['Ragda Pattice', 'West & East', '1 plate (240g)', 340, 9.2, 48.0, 12.2, 6.8, 5.6, 740, 60, 'vegan', 'street'],
+  ['Thalipeeth', 'West & East', '1 pc (110g)', 235, 7.2, 34.0, 7.8, 5.4, 1.4, 380, 40, 'veg', ''],
+  ['Jowar / Bajra Bhakri', 'West & East', '1 pc (60g)', 155, 4.8, 30.0, 1.4, 4.5, 0.2, 12, 15, 'vegan', ''],
+  ['Solkadhi', 'West & East', '1 glass (200ml)', 68, 0.8, 3.4, 5.8, 0.6, 1.2, 240, 35, 'vegan', ''],
+  ['Litti Chokha', 'West & East', '2 pcs (260g)', 465, 13.2, 64.0, 17.5, 8.8, 2.4, 560, 60, 'veg', 'street,high-protein'],
+  ['Sattu Paratha', 'West & East', '1 med (125g)', 295, 10.4, 41.0, 9.8, 5.6, 1.0, 380, 35, 'veg', 'hostel'],
+  ['Sattu Sharbat (Salted)', 'West & East', '1 glass (300ml)', 118, 6.8, 19.4, 1.7, 3.6, 0.5, 190, 15, 'vegan', 'hostel'],
+  ['Dalma (Odisha Lentil Veg)', 'West & East', '1 katori (180g)', 162, 7.8, 24.0, 3.8, 5.8, 2.6, 360, 30, 'vegan', ''],
+  ['Cholar Dal', 'West & East', '1 katori (150g)', 195, 7.6, 26.0, 6.8, 5.2, 4.8, 340, 35, 'veg', ''],
+  ['Luchi (Bengali Fried Bread)', 'West & East', '2 pcs (70g)', 248, 4.8, 28.0, 13.2, 1.2, 0.6, 210, 25, 'veg', ''],
+  ['Kosha Mangsho (Mutton)', 'West & East', '1 katori (180g)', 365, 25.0, 8.4, 25.8, 1.4, 2.4, 620, 220, 'nonveg', 'high-protein'],
+  ['Rohu / Katla Fish Curry', 'West & East', '1 katori (180g)', 218, 21.5, 4.8, 12.6, 1.0, 1.4, 480, 110, 'nonveg', 'high-protein'],
+  ['Kolkata Double Egg Roll', 'West & East', '1 roll (220g)', 460, 19.2, 44.0, 22.8, 3.2, 3.6, 780, 75, 'egg', 'street,high-protein'],
+  ['Jhalmuri', 'West & East', '1 bowl (100g)', 215, 5.4, 34.0, 6.8, 3.2, 1.8, 460, 20, 'vegan', 'street,hostel'],
+
+  // === 10. STREET FOOD & CHAATS (20) ===
+  ['Pani Puri / Golgappa', 'Street & Chaat', '6 pcs (140g)', 220, 4.0, 38.0, 5.6, 2.8, 4.2, 720, 30, 'vegan', 'street'],
+  ['Bhel Puri', 'Street & Chaat', '1 plate (150g)', 224, 4.6, 39.5, 5.4, 3.6, 4.5, 580, 35, 'vegan', 'street'],
+  ['Dahi Puri', 'Street & Chaat', '6 pcs (180g)', 318, 7.2, 44.0, 12.5, 3.2, 10.4, 690, 50, 'veg', 'street'],
+  ['Sev Puri', 'Street & Chaat', '6 pcs (170g)', 345, 6.4, 43.0, 16.2, 3.6, 6.8, 640, 45, 'vegan', 'street'],
+  ['Papdi Chaat', 'Street & Chaat', '1 plate (190g)', 365, 7.8, 46.0, 16.8, 3.8, 9.2, 710, 60, 'veg', 'street'],
+  ['Aloo Tikki Chaat', 'Street & Chaat', '1 plate (210g)', 395, 7.2, 49.0, 18.5, 4.8, 8.4, 760, 60, 'veg', 'street'],
+  ['Raj Kachori', 'Street & Chaat', '1 large (280g)', 520, 11.4, 68.0, 22.8, 6.2, 14.5, 920, 90, 'veg', 'street'],
+  ['Samosa (Potato)', 'Street & Chaat', '1 pc (85g)', 185, 3.8, 22.5, 9.2, 2.2, 1.2, 360, 15, 'vegan', 'street,hostel'],
+  ['Pyaaz / Dal Kachori', 'Street & Chaat', '1 pc (90g)', 285, 5.8, 31.0, 15.2, 2.6, 1.6, 440, 25, 'vegan', 'street'],
+  ['Bread Pakora', 'Street & Chaat', '1 large (125g)', 315, 6.8, 34.0, 16.8, 2.8, 2.2, 520, 25, 'veg', 'street,hostel'],
+  ['Aloo Pakora / Bhajji', 'Street & Chaat', '4 pcs (110g)', 265, 4.6, 28.0, 15.0, 2.8, 1.2, 410, 30, 'vegan', 'street'],
+  ['Paneer Pakora', 'Street & Chaat', '4 pcs (130g)', 355, 14.8, 22.0, 23.2, 2.0, 1.4, 480, 70, 'veg', 'street,high-protein'],
+  ['Onion Bhaji / Kanda Bhajji', 'Street & Chaat', '4 pcs (100g)', 255, 4.4, 26.0, 14.8, 2.6, 3.4, 420, 30, 'vegan', 'street'],
+  ['Chole Bhature (2 bhature)', 'Street & Chaat', '1 plate (340g)', 650, 17.0, 82.0, 28.5, 9.0, 4.2, 980, 90, 'veg', 'street,high-protein'],
+  ['Chole Kulche (2 kulche)', 'Street & Chaat', '1 plate (300g)', 485, 15.4, 72.0, 15.2, 8.2, 4.0, 860, 70, 'veg', 'street,high-protein'],
+  ['Bun Maska', 'Street & Chaat', '1 bun (95g)', 310, 6.2, 39.0, 14.2, 1.6, 7.8, 320, 35, 'veg', 'street,hostel'],
+  ['Egg Bhurji Pav (2 pav)', 'Street & Chaat', '1 plate (220g)', 440, 18.2, 48.0, 19.8, 3.4, 4.8, 720, 60, 'egg', 'street,high-protein,hostel'],
+  ['Roasted Bhutta (Corn Cob)', 'Street & Chaat', '1 cob (120g)', 135, 4.2, 26.0, 1.8, 3.8, 4.2, 180, 20, 'vegan', 'street,hostel'],
+  ['Butter Sweet Corn Cup', 'Street & Chaat', '1 cup (140g)', 185, 4.4, 28.0, 6.4, 3.2, 6.8, 360, 40, 'veg', 'street'],
+  ['Bun Omelette (2 eggs)', 'Street & Chaat', '1 pc (185g)', 385, 16.8, 34.0, 20.2, 1.8, 6.4, 620, 50, 'egg', 'street,high-protein,hostel'],
+
+  // === 11. NON-VEG CURRIES, TANDOOR & SEAFOOD (26) ===
+  ['Grilled Chicken Breast', 'Non-Veg & Tandoor', '100g cooked', 165, 31.0, 0, 3.6, 0, 0, 180, 60, 'nonveg', 'high-protein,hostel'],
+  ['Grilled Chicken Thigh', 'Non-Veg & Tandoor', '100g cooked', 209, 26.0, 0, 10.9, 0, 0, 190, 55, 'nonveg', 'high-protein'],
+  ['Butter Chicken (Murgh Makhani)', 'Non-Veg & Tandoor', '1 katori (180g)', 420, 22.0, 12.0, 31.5, 1.4, 5.2, 720, 160, 'nonveg', 'high-protein'],
+  ['Chicken Tikka Masala', 'Non-Veg & Tandoor', '1 katori (180g)', 365, 24.5, 11.2, 24.8, 1.8, 4.6, 680, 160, 'nonveg', 'high-protein'],
+  ['Kadhai Chicken', 'Non-Veg & Tandoor', '1 katori (180g)', 295, 25.0, 8.4, 18.2, 2.2, 2.6, 590, 140, 'nonveg', 'high-protein'],
+  ['Home-Style Chicken Curry', 'Non-Veg & Tandoor', '1 katori (180g)', 248, 24.5, 6.4, 13.8, 1.4, 1.8, 540, 90, 'nonveg', 'high-protein'],
+  ['Chicken Keema', 'Non-Veg & Tandoor', '1 katori (150g)', 265, 23.0, 6.2, 16.5, 1.8, 1.6, 520, 110, 'nonveg', 'high-protein'],
+  ['Chicken Tikka (Tandoori)', 'Non-Veg & Tandoor', '6 pcs (140g)', 248, 35.5, 4.8, 9.6, 0.6, 1.6, 680, 160, 'nonveg', 'high-protein'],
+  ['Tandoori Chicken (Quarter)', 'Non-Veg & Tandoor', '1 leg+thigh (170g)', 285, 32.0, 4.2, 15.2, 0.5, 1.4, 710, 150, 'nonveg', 'high-protein'],
+  ['Chicken Malai Tikka', 'Non-Veg & Tandoor', '6 pcs (150g)', 335, 31.0, 5.2, 21.2, 0.4, 1.8, 690, 190, 'nonveg', 'high-protein'],
+  ['Chicken Reshmi Kebab', 'Non-Veg & Tandoor', '4 pcs (140g)', 295, 29.0, 4.5, 18.0, 0.5, 1.5, 640, 180, 'nonveg', 'high-protein'],
+  ['Chicken Lollipop', 'Non-Veg & Tandoor', '4 pcs (180g)', 420, 26.0, 18.0, 27.0, 1.2, 4.8, 860, 170, 'nonveg', 'high-protein,global'],
+  ['Chicken Chettinad', 'Non-Veg & Tandoor', '1 katori (180g)', 290, 24.8, 9.2, 17.4, 2.4, 2.2, 610, 140, 'nonveg', 'high-protein'],
+  ['Mutton Curry', 'Non-Veg & Tandoor', '1 katori (180g)', 325, 23.5, 6.8, 22.8, 1.2, 1.8, 590, 180, 'nonveg', 'high-protein'],
+  ['Mutton Rogan Josh', 'Non-Veg & Tandoor', '1 katori (180g)', 340, 24.0, 7.2, 24.0, 1.4, 2.0, 620, 210, 'nonveg', 'high-protein'],
+  ['Mutton Keema', 'Non-Veg & Tandoor', '1 katori (150g)', 345, 22.8, 6.4, 25.4, 1.6, 1.6, 580, 190, 'nonveg', 'high-protein'],
+  ['Fish Tikka', 'Non-Veg & Tandoor', '6 pcs (140g)', 225, 28.0, 4.2, 10.4, 0.5, 1.2, 540, 200, 'nonveg', 'high-protein'],
+  ['Grilled Surmai / Kingfish', 'Non-Veg & Tandoor', '1 steak (120g)', 195, 26.5, 0.5, 9.4, 0, 0, 220, 190, 'nonveg', 'high-protein'],
+  ['Prawns Masala', 'Non-Veg & Tandoor', '1 katori (160g)', 198, 23.5, 7.2, 8.2, 1.4, 2.2, 640, 220, 'nonveg', 'high-protein'],
+  ['Boiled Prawns', 'Non-Veg & Tandoor', '100g cooked', 99, 24.0, 0.2, 0.3, 0, 0, 111, 140, 'nonveg', 'high-protein'],
+  ['Goan Fish Curry', 'Non-Veg & Tandoor', '1 katori (180g)', 248, 21.0, 6.4, 15.8, 1.8, 2.2, 520, 160, 'nonveg', 'high-protein'],
+  ['Boiled Whole Egg', 'Non-Veg & Tandoor', '1 large (50g)', 78, 6.3, 0.6, 5.3, 0, 0.3, 62, 8, 'egg', 'hostel'],
+  ['Egg Whites', 'Non-Veg & Tandoor', '4 whites (132g)', 68, 14.4, 0.9, 0.2, 0, 0.8, 218, 28, 'egg', 'high-protein,hostel'],
+  ['2-Egg Masala Omelette', 'Non-Veg & Tandoor', '1 omelette (130g)', 210, 13.4, 3.2, 16.0, 0.8, 1.4, 380, 25, 'egg', 'high-protein,hostel'],
+  ['Egg Curry (2 eggs)', 'Non-Veg & Tandoor', '1 bowl (210g)', 258, 14.8, 8.2, 18.4, 1.9, 2.6, 520, 45, 'egg', 'high-protein,hostel'],
+  ['Egg Bhurji (2 eggs)', 'Non-Veg & Tandoor', '1 katori (130g)', 214, 13.2, 4.8, 15.8, 1.1, 2.0, 390, 30, 'egg', 'high-protein,hostel'],
+
+  // === 12. DRINKS, CAFES & DESSERTS (36) ===
+  ['Masala Chai (w/ Sugar)', 'Drinks & Desserts', '1 cup (150ml)', 78, 1.8, 11.6, 2.6, 0, 9.8, 22, 12, 'veg', 'hostel'],
+  ['Masala Chai (No Sugar)', 'Drinks & Desserts', '1 cup (150ml)', 38, 1.8, 2.6, 2.4, 0, 2.4, 22, 12, 'veg', 'hostel'],
+  ['Black Tea (Unsweetened)', 'Drinks & Desserts', '1 cup (200ml)', 2, 0, 0.4, 0, 0, 0, 4, 8, 'vegan', 'hostel'],
+  ['Green Tea', 'Drinks & Desserts', '1 cup (200ml)', 2, 0, 0.3, 0, 0, 0, 2, 10, 'vegan', 'hostel'],
+  ['Black Coffee', 'Drinks & Desserts', '1 cup (200ml)', 4, 0.2, 0.5, 0, 0, 0, 5, 10, 'vegan', 'hostel'],
+  ['Cappuccino', 'Drinks & Desserts', '1 cup (220ml)', 110, 5.4, 9.2, 5.8, 0, 8.4, 72, 160, 'veg', 'global'],
+  ['Cafe Latte', 'Drinks & Desserts', '1 cup (250ml)', 142, 7.2, 11.6, 7.4, 0, 11.0, 96, 175, 'veg', 'global'],
+  ['Cold Coffee (Sweet)', 'Drinks & Desserts', '1 glass (300ml)', 235, 6.2, 34.0, 8.2, 0, 28.0, 88, 90, 'veg', 'global,hostel'],
+  ['Iced Americano', 'Drinks & Desserts', '1 tall (300ml)', 10, 0.3, 2.0, 0, 0, 0, 12, 140, 'vegan', 'global'],
+  ['Cold Brew Coffee', 'Drinks & Desserts', '1 tall (300ml)', 15, 0.4, 2.8, 0, 0, 0, 18, 180, 'vegan', 'global'],
+  ['Iced Matcha Latte', 'Drinks & Desserts', '1 tall (300ml)', 168, 6.4, 24.0, 5.2, 1.2, 21.0, 92, 240, 'veg', 'global'],
+  ['Hazelnut Frappe', 'Drinks & Desserts', '1 tall (350ml)', 340, 6.8, 48.0, 13.8, 0.6, 42.0, 145, 250, 'veg', 'global'],
+  ['Hot Chocolate', 'Drinks & Desserts', '1 cup (240ml)', 245, 7.4, 31.0, 10.2, 1.8, 25.0, 110, 180, 'veg', 'global'],
+  ['Bournvita w/ Toned Milk', 'Drinks & Desserts', '1 glass (220ml)', 195, 7.8, 26.8, 6.4, 0.8, 21.0, 140, 20, 'veg', 'hostel'],
+  ['Masala Chaas / Buttermilk', 'Drinks & Desserts', '1 glass (250ml)', 46, 2.5, 3.8, 2.2, 0, 3.4, 320, 15, 'veg', 'hostel'],
+  ['Sweet Punjabi Lassi', 'Drinks & Desserts', '1 glass (250ml)', 218, 5.4, 34.5, 6.5, 0, 31.0, 75, 40, 'veg', 'street'],
+  ['Salted Lassi', 'Drinks & Desserts', '1 glass (250ml)', 125, 5.2, 11.2, 6.4, 0, 8.2, 340, 35, 'veg', ''],
+  ['Mango Lassi', 'Drinks & Desserts', '1 glass (250ml)', 248, 5.6, 41.0, 6.8, 1.2, 36.0, 78, 60, 'veg', ''],
+  ['Nimbu Paani (Sweet)', 'Drinks & Desserts', '1 glass (250ml)', 58, 0.2, 15.2, 0, 0.2, 14.0, 210, 15, 'vegan', 'hostel'],
+  ['Tender Coconut Water', 'Drinks & Desserts', '1 glass (250ml)', 48, 1.7, 9.8, 0.5, 2.4, 6.5, 105, 45, 'vegan', 'hostel'],
+  ['Sugarcane Juice', 'Drinks & Desserts', '1 glass (250ml)', 180, 0.2, 45.0, 0, 0, 41.0, 25, 20, 'vegan', 'street'],
+  ['Badam Milk (Sweet)', 'Drinks & Desserts', '1 glass (220ml)', 215, 7.6, 26.0, 9.2, 0.8, 22.0, 95, 45, 'veg', ''],
+  ['Coca-Cola / Pepsi', 'Drinks & Desserts', '300ml can', 132, 0, 33.0, 0, 0, 33.0, 32, 40, 'vegan', 'global,hostel'],
+  ['Diet Coke / Coke Zero', 'Drinks & Desserts', '300ml can', 1, 0, 0, 0, 0, 0, 35, 40, 'vegan', 'global,hostel'],
+  ['Red Bull Energy Drink', 'Drinks & Desserts', '250ml can', 110, 0, 27.0, 0, 0, 27.0, 100, 125, 'vegan', 'global'],
+  ['Gulab Jamun', 'Drinks & Desserts', '1 pc (50g)', 155, 2.4, 24.5, 5.4, 0.2, 19.0, 28, 25, 'veg', ''],
+  ['Rasgulla', 'Drinks & Desserts', '1 pc (50g)', 115, 2.2, 23.0, 1.6, 0, 20.0, 20, 25, 'veg', ''],
+  ['Rasmalai', 'Drinks & Desserts', '1 pc (65g)', 175, 4.2, 21.0, 8.2, 0, 17.0, 45, 45, 'veg', ''],
+  ['Jalebi', 'Drinks & Desserts', '2 pcs (60g)', 210, 1.4, 34.0, 7.6, 0.2, 24.0, 18, 25, 'veg', 'street'],
+  ['Kaju Katli', 'Drinks & Desserts', '1 pc (25g)', 112, 2.4, 12.8, 5.8, 0.4, 10.2, 8, 35, 'veg', ''],
+  ['Besan Ladoo', 'Drinks & Desserts', '1 pc (45g)', 215, 4.2, 24.0, 11.4, 1.6, 15.0, 15, 30, 'veg', ''],
+  ['Motichoor Ladoo', 'Drinks & Desserts', '1 pc (45g)', 185, 2.4, 28.0, 7.2, 0.6, 19.0, 12, 25, 'veg', ''],
+  ['Gajar ka Halwa', 'Drinks & Desserts', '1 katori (120g)', 295, 5.2, 36.0, 14.8, 2.4, 26.0, 68, 70, 'veg', ''],
+  ['Chocolate Brownie', 'Drinks & Desserts', '1 pc (75g)', 315, 4.2, 39.0, 16.4, 2.2, 24.0, 180, 110, 'veg', 'global'],
+  ['Cheesecake Slice', 'Drinks & Desserts', '1 slice (100g)', 340, 6.2, 28.0, 22.8, 0.6, 20.0, 280, 220, 'veg', 'global'],
+  ['Dark Chocolate (70%)', 'Drinks & Desserts', '20g square', 118, 1.6, 9.2, 8.6, 2.2, 5.4, 4, 45, 'vegan', 'global'],
+
+  // === 13. FITNESS, DAIRY, FRUITS & HOSTEL ESSENTIALS (38) ===
+  ['Whey Protein', 'Fitness & Hostel', '1 scoop (30g)', 120, 24.0, 2.5, 1.5, 0, 1.0, 120, 65, 'veg', 'high-protein,hostel'],
+  ['Plant Protein Powder', 'Fitness & Hostel', '1 scoop (35g)', 132, 24.0, 4.0, 2.2, 2.0, 0.5, 210, 70, 'vegan', 'high-protein,hostel'],
+  ['Protein Bar', 'Fitness & Hostel', '1 bar (60g)', 225, 20.0, 21.0, 7.5, 5.0, 4.0, 190, 99, 'veg', 'high-protein,hostel,global'],
+  ['Mass Gainer Shake', 'Fitness & Hostel', '1 serving (130g)', 500, 25.0, 92.0, 3.8, 2.0, 18.0, 240, 110, 'veg', 'high-protein,hostel'],
+  ['Creatine Monohydrate', 'Fitness & Hostel', '1 scoop (3g)', 0, 0, 0, 0, 0, 0, 0, 15, 'vegan', 'hostel'],
+  ['Low-Fat Paneer', 'Fitness & Hostel', '100g', 180, 22.0, 3.4, 8.6, 0, 1.2, 42, 65, 'veg', 'high-protein,hostel'],
+  ['Full-Fat Paneer', 'Fitness & Hostel', '100g', 300, 18.0, 3.2, 24.0, 0, 1.0, 36, 48, 'veg', 'high-protein,hostel'],
+  ['Firm Tofu', 'Fitness & Hostel', '100g', 144, 15.8, 3.2, 8.5, 2.0, 0.6, 14, 40, 'vegan', 'high-protein'],
+  ['Hung Curd / Greek Yogurt', 'Fitness & Hostel', '150g cup', 138, 14.2, 6.2, 6.2, 0, 5.4, 64, 60, 'veg', 'high-protein,hostel'],
+  ['Toned Milk', 'Fitness & Hostel', '1 glass (250ml)', 148, 7.8, 12.0, 7.5, 0, 12.0, 112, 17, 'veg', 'hostel'],
+  ['Full Cream Milk', 'Fitness & Hostel', '1 glass (250ml)', 218, 8.0, 11.8, 15.5, 0, 11.8, 110, 20, 'veg', 'hostel'],
+  ['Skim Milk', 'Fitness & Hostel', '1 glass (250ml)', 88, 8.4, 12.2, 0.5, 0, 12.2, 115, 18, 'veg', 'hostel'],
+  ['Soy Milk (Unsweetened)', 'Fitness & Hostel', '1 glass (250ml)', 95, 7.8, 6.0, 4.4, 1.8, 2.4, 90, 35, 'vegan', 'hostel'],
+  ['Rolled Oats (Dry)', 'Fitness & Hostel', '50g dry', 190, 6.8, 33.5, 3.5, 5.0, 0.5, 2, 12, 'vegan', 'hostel'],
+  ['Masala Oats (Cooked)', 'Fitness & Hostel', '1 bowl (220g)', 176, 5.4, 28.5, 4.1, 4.2, 1.6, 480, 20, 'vegan', 'hostel'],
+  ['Overnight Oats (w/ PB & Milk)', 'Fitness & Hostel', '1 jar (300g)', 395, 15.8, 46.0, 16.5, 6.8, 12.4, 130, 45, 'veg', 'high-protein,hostel'],
+  ['Peanut Butter (Unsweetened)', 'Fitness & Hostel', '1 tbsp (16g)', 94, 4.1, 3.2, 8.0, 1.3, 1.0, 15, 8, 'vegan', 'hostel'],
+  ['Soya Chunks (Dry equiv)', 'Fitness & Hostel', '45g dry', 155, 23.4, 14.8, 0.2, 5.8, 0.2, 9, 10, 'vegan', 'high-protein,hostel'],
+  ['Roasted Chana / Bhuna Chana', 'Fitness & Hostel', '30g handful', 108, 6.2, 17.8, 1.6, 4.5, 1.0, 20, 6, 'vegan', 'hostel'],
+  ['Roasted Makhana (Fox Nuts)', 'Fitness & Hostel', '30g bowl', 106, 2.9, 21.5, 0.6, 2.2, 0.2, 120, 25, 'vegan', 'hostel'],
+  ['Moong Sprouts Chaat', 'Fitness & Hostel', '1 katori (150g)', 126, 8.6, 21.5, 0.8, 5.4, 2.6, 240, 18, 'vegan', 'hostel'],
+  ['Roasted Peanuts', 'Fitness & Hostel', '30g handful', 174, 7.2, 6.1, 14.6, 2.4, 1.2, 140, 8, 'vegan', 'hostel'],
+  ['Almonds / Badam', 'Fitness & Hostel', '10 pcs (12g)', 70, 2.6, 2.6, 6.0, 1.5, 0.5, 0, 12, 'vegan', 'hostel'],
+  ['Walnuts / Akhrot', 'Fitness & Hostel', '5 halves (17g)', 112, 2.6, 2.3, 11.1, 1.1, 0.4, 0, 22, 'vegan', 'hostel'],
+  ['Cashews / Kaju', 'Fitness & Hostel', '10 pcs (16g)', 92, 2.9, 4.8, 7.2, 0.5, 0.9, 2, 18, 'vegan', 'hostel'],
+  ['Chia Seeds', 'Fitness & Hostel', '1 tbsp (12g)', 58, 2.0, 5.0, 3.7, 4.1, 0, 2, 10, 'vegan', 'hostel'],
+  ['Banana (Kela)', 'Fitness & Hostel', '1 med (118g)', 105, 1.3, 27.0, 0.4, 3.1, 14.4, 1, 6, 'vegan', 'hostel'],
+  ['Apple (Seb)', 'Fitness & Hostel', '1 med (150g)', 78, 0.4, 20.7, 0.3, 3.6, 15.6, 2, 25, 'vegan', 'hostel'],
+  ['Mango (Aam, diced)', 'Fitness & Hostel', '1 cup (165g)', 99, 1.4, 24.8, 0.6, 2.6, 22.5, 2, 30, 'vegan', ''],
+  ['Papaya (Papita)', 'Fitness & Hostel', '1 bowl (150g)', 64, 0.7, 16.2, 0.4, 2.6, 11.7, 12, 20, 'vegan', 'hostel'],
+  ['Watermelon (Tarbooz)', 'Fitness & Hostel', '1 bowl (200g)', 60, 1.2, 15.2, 0.3, 0.8, 12.4, 2, 15, 'vegan', 'hostel'],
+  ['Orange (Santra)', 'Fitness & Hostel', '1 med (130g)', 62, 1.2, 15.4, 0.2, 3.1, 12.2, 0, 15, 'vegan', 'hostel'],
+  ['Guava (Amrood)', 'Fitness & Hostel', '1 med (120g)', 82, 3.1, 17.2, 1.1, 6.5, 10.7, 2, 15, 'vegan', 'hostel'],
+  ['Pomegranate (Anar)', 'Fitness & Hostel', '1 cup (150g)', 124, 2.5, 28.0, 1.8, 6.0, 20.5, 4, 40, 'vegan', ''],
+  ['Brown / Multigrain Bread', 'Fitness & Hostel', '2 slices (60g)', 152, 5.8, 28.0, 2.0, 4.2, 2.4, 260, 10, 'vegan', 'hostel'],
+  ['Besan Chilla (Veggie)', 'Fitness & Hostel', '2 pcs (170g)', 296, 15.2, 36.4, 9.8, 7.6, 3.0, 560, 25, 'vegan', 'high-protein,hostel'],
+  ['Moong Dal Chilla', 'Fitness & Hostel', '2 pcs (180g)', 284, 17.8, 35.0, 7.8, 7.2, 2.4, 520, 30, 'vegan', 'high-protein'],
+  ['Parle-G / Marie Biscuits', 'Fitness & Hostel', '4 pcs (32g)', 145, 2.1, 24.8, 4.2, 0.6, 8.2, 95, 5, 'veg', 'hostel']
+];
+
+const HYDRATED_FOODS = RAW_FOOD_TUPLES.map((t, i) => ({
+  id: 'f_' + i,
+  name: t[0], cuisine: t[1], servingLabel: t[2],
+  calories: t[3], protein: t[4], carbs: t[5], fat: t[6],
+  fiber: t[7], sugar: t[8], sodium: t[9], priceINR: t[10],
+  diet: t[11], tags: t[12] ? t[12].split(',') : []
+}));
+
+// Fuzzy / Synonym search map
+const SYNONYMS = {
+  golgappa: 'pani puri', golgappe: 'pani puri', puchka: 'pani puri',
+  ramyun: 'ramen', noodle: 'noodles', noodles: 'chowmein',
+  momo: 'momo', dumpling: 'momo', dimsum: 'dim sum',
+  curd: 'dahi', yogurt: 'curd', chapati: 'roti', phulka: 'roti',
+  coke: 'coca-cola', cola: 'coca-cola', pepsi: 'coca-cola',
+  chai: 'tea', aloo: 'potato', potato: 'aloo',
+  dal: 'lentil', lentil: 'dal', chicken: 'murgh', murgh: 'chicken',
+  paneer: 'cottage cheese', bhature: 'chole', vada: 'vada',
+  idly: 'idli', dosai: 'dosa', eggs: 'egg', anda: 'egg'
+};
+
+/*************************************************************************
+ * 2. STATE & PERSISTENCE (localStorage)
+ *************************************************************************/
+const STORAGE_KEY = 'thalitrack_v2_coach';
+
+function getTodayISO() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+}
+function shiftDateISO(iso, delta) {
+  const d = new Date(iso + 'T12:00:00');
+  d.setDate(d.getDate() + delta);
+  return d.toISOString().split('T')[0];
+}
+function formatDateLabel(iso) {
+  const t = getTodayISO();
+  if (iso === t) return 'Today';
+  if (iso === shiftDateISO(t, -1)) return 'Yesterday';
+  if (iso === shiftDateISO(t, 1)) return 'Tomorrow';
+  return new Date(iso + 'T12:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+const DEFAULT_STATE = {
+  activeTab: 'today',
+  selectedDate: getTodayISO(),
+  darkMode: false,
+  apiKey: '',
+  expandMicros: false,
+  profile: {
+    name: 'Aarav',
+    age: 21,
+    sex: 'male',
+    heightCm: 173,
+    heightUnit: 'cm',
+    weightKg: 60.0,
+    targetWeightKg: 65.0,
+    activity: 1.55,
+    bodyType: 'ectomorph',
+    customMacroOverride: false,
+    macroPct: { carbs: 50, protein: 25, fat: 25 },
+    role: 'student',
+    diet: 'all',
+    dailyBudgetINR: 300
+  },
+  goalPlan: {
+    paceKey: 'steady', // gentle | steady | aggressive | extreme | custom
+    dailyDelta: 500,   // +500 for gain, -500 for loss
+    weeks: 10
+  },
+  mealLogsByDate: {},
+  waterByDate: {},
+  savedFoods: [], // user custom & AI-saved foods
+  weightHistory: [
+    { date: shiftDateISO(getTodayISO(), -14), kg: 59.2 },
+    { date: shiftDateISO(getTodayISO(), -7), kg: 59.6 },
+    { date: getTodayISO(), kg: 60.0 }
+  ],
+  coachChat: [
+    {
+      role: 'assistant',
+      text: "Hey! I'm your ThaliTrack AI Coach. You're currently aiming to go from 60 kg → 65 kg. Tap a quick chip below or ask me anything about Indian meals, momos, hostel bulking, or hitting your daily macros!"
+    }
+  ],
+  menuFilters: {
+    query: '',
+    cuisine: 'All',
+    diet: 'all',
+    tag: 'all',
+    targetSlot: 'lunch'
+  },
+  scanState: {
+    mode: 'photo', // photo | text
+    targetSlot: 'lunch',
+    imageDataUrl: null,
+    imageBase64: null,
+    imageMime: 'image/jpeg',
+    textInput: '',
+    isScanning: false,
+    results: [],
+    notes: '',
+    error: ''
+  }
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const p = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULT_STATE),
+      ...p,
+      profile: { ...DEFAULT_STATE.profile, ...(p.profile || {}) },
+      goalPlan: { ...DEFAULT_STATE.goalPlan, ...(p.goalPlan || {}) },
+      menuFilters: { ...DEFAULT_STATE.menuFilters, ...(p.menuFilters || {}) },
+      scanState: { ...DEFAULT_STATE.scanState, isScanning: false },
+      selectedDate: getTodayISO(),
+      activeTab: 'today'
+    };
+  } catch {
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      darkMode: state.darkMode,
+      apiKey: state.apiKey,
+      profile: state.profile,
+      goalPlan: state.goalPlan,
+      mealLogsByDate: state.mealLogsByDate,
+      waterByDate: state.waterByDate,
+      savedFoods: state.savedFoods,
+      weightHistory: state.weightHistory,
+      coachChat: state.coachChat.slice(-30)
+    }));
+  } catch (e) { console.warn('Save failed:', e); }
+}
+
+function applyTheme() {
+  document.documentElement.classList.toggle('dark', !!state.darkMode);
+}
+
+function getAllFoods() {
+  return [...state.savedFoods, ...HYDRATED_FOODS];
+}
+
+function ensureDateLog(dateISO) {
+  if (!state.mealLogsByDate[dateISO]) {
+    state.mealLogsByDate[dateISO] = { breakfast: [], lunch: [], dinner: [], snacks: [] };
+  }
+  return state.mealLogsByDate[dateISO];
+}
+
+/*************************************************************************
+ * 3. BMI (ASIAN-INDIAN ICMR), TDEE, PACING / SEVERITY ENGINE
+ *************************************************************************/
+function getMetrics() {
+  const p = state.profile;
+  const hM = Math.max(1.2, (p.heightCm || 170) / 100);
+  const w = Math.max(30, p.weightKg || 60);
+  const tw = Math.max(30, p.targetWeightKg || w);
+  const bmi = w / (hM * hM);
+
+  // Asian-Indian ICMR cutoffs
+  let icmrCat = 'Normal', icmrBadge = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+  if (bmi < 18.5) { icmrCat = 'Underweight'; icmrBadge = 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300'; }
+  else if (bmi < 23.0) { icmrCat = 'Normal (ICMR)'; icmrBadge = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'; }
+  else if (bmi < 25.0) { icmrCat = 'Overweight (ICMR)'; icmrBadge = 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'; }
+  else { icmrCat = 'Obese (ICMR)'; icmrBadge = 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300'; }
+
+  const healthyMinKg = (18.5 * hM * hM).toFixed(1);
+  const healthyMaxKg = (22.9 * hM * hM).toFixed(1);
+
+  const s = p.sex === 'female' ? -161 : 5;
+  const bmr = 10 * w + 6.25 * (p.heightCm || 170) - 5 * (p.age || 21) + s;
+  const tdee = Math.round(bmr * (p.activity || 1.55));
+
+  const diffKg = Number((tw - w).toFixed(1));
+  const mode = Math.abs(diffKg) < 0.3 ? 'maintain' : diffKg > 0 ? 'gain' : 'loss';
+
+  let delta = state.goalPlan.dailyDelta || 0;
+  if (mode === 'maintain') delta = 0;
+  else if (mode === 'gain' && delta < 0) delta = Math.abs(delta);
+  else if (mode === 'loss' && delta > 0) delta = -Math.abs(delta);
+
+  const safeFloor = p.sex === 'female' ? 1200 : 1500;
+  const rawTarget = tdee + delta;
+  const targetCalories = mode === 'loss' ? Math.max(safeFloor, Math.round(rawTarget)) : Math.round(rawTarget);
+  const hitFloor = mode === 'loss' && rawTarget < safeFloor;
+
+  const kcalPerKg = mode === 'gain' ? 7000 : 7700;
+  const actualDelta = targetCalories - tdee;
+  const weeklyKg = mode === 'maintain' ? 0 : Number(((actualDelta * 7) / kcalPerKg).toFixed(2));
+  const estWeeks = mode === 'maintain' ? 0 : Math.max(1, Math.round(Math.abs(diffKg) / Math.max(0.1, Math.abs(weeklyKg))));
+
+  const finishDate = new Date();
+  finishDate.setDate(finishDate.getDate() + estWeeks * 7);
+  const finishDateLabel = finishDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  // Macros by body type or custom override
+  let pct = p.macroPct || { carbs: 40, protein: 30, fat: 30 };
+  if (!p.customMacroOverride) {
+    if (p.bodyType === 'ectomorph') pct = { carbs: 50, protein: 25, fat: 25 };
+    else if (p.bodyType === 'endomorph') pct = { carbs: 25, protein: 35, fat: 40 };
+    else pct = { carbs: 40, protein: 30, fat: 30 };
+  }
+  const sum = (pct.carbs + pct.protein + pct.fat) || 100;
+  const carbsG = Math.round((targetCalories * (pct.carbs / sum)) / 4);
+  const proteinG = Math.round(Math.max((targetCalories * (pct.protein / sum)) / 4, mode === 'loss' ? w * 1.6 : w * 1.4));
+  const fatG = Math.round((targetCalories * (pct.fat / sum)) / 9);
+  const fiberG = Math.round((targetCalories / 1000) * 14);
+  const sugarLimitG = Math.round((targetCalories * 0.08) / 4);
+  const waterGoalMl = Math.min(4000, Math.max(2500, Math.round((w * 38) / 250) * 250));
+
+  return {
+    bmi: Number(bmi.toFixed(1)), icmrCat, icmrBadge, healthyMinKg, healthyMaxKg,
+    bmr: Math.round(bmr), tdee, diffKg, mode, delta: actualDelta, hitFloor, safeFloor,
+    targetCalories, weeklyKg, estWeeks, finishDateLabel, kcalPerKg,
+    macroPct: { carbs: Math.round(pct.carbs / sum * 100), protein: Math.round(pct.protein / sum * 100), fat: Math.round(pct.fat / sum * 100) },
+    proteinG, carbsG, fatG, fiberG, sugarLimitG, sodiumLimitMg: 2300, waterGoalMl
+  };
+}
+
+function getDayTotals(dateISO) {
+  const log = ensureDateLog(dateISO);
+  const t = { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0, priceINR: 0 };
+  ['breakfast', 'lunch', 'dinner', 'snacks'].forEach(s => {
+    (log[s] || []).forEach(e => {
+      const q = e.qty || 1;
+      t.calories += (e.calories || 0) * q;
+      t.protein += (e.protein || 0) * q;
+      t.carbs += (e.carbs || 0) * q;
+      t.fat += (e.fat || 0) * q;
+      t.fiber += (e.fiber || 0) * q;
+      t.sugar += (e.sugar || 0) * q;
+      t.sodium += (e.sodium || 0) * q;
+      t.priceINR += (e.priceINR || 0) * q;
+    });
+  });
+  return {
+    calories: Math.round(t.calories),
+    protein: Number(t.protein.toFixed(1)),
+    carbs: Number(t.carbs.toFixed(1)),
+    fat: Number(t.fat.toFixed(1)),
+    fiber: Number(t.fiber.toFixed(1)),
+    sugar: Number(t.sugar.toFixed(1)),
+    sodium: Math.round(t.sodium),
+    priceINR: Math.round(t.priceINR)
+  };
+}
+
+function getSlotTotals(items) {
+  const t = { calories: 0, protein: 0, carbs: 0, fat: 0, priceINR: 0 };
+  (items || []).forEach(e => {
+    const q = e.qty || 1;
+    t.calories += (e.calories || 0) * q;
+    t.protein += (e.protein || 0) * q;
+    t.carbs += (e.carbs || 0) * q;
+    t.fat += (e.fat || 0) * q;
+    t.priceINR += (e.priceINR || 0) * q;
+  });
+  return {
+    calories: Math.round(t.calories), protein: Math.round(t.protein),
+    carbs: Math.round(t.carbs), fat: Math.round(t.fat), priceINR: Math.round(t.priceINR)
+  };
+}
+
+function getStreak() {
+  let streak = 0;
+  let d = getTodayISO();
+  for (let i = 0; i < 60; i++) {
+    if (getDayTotals(d).calories > 0) { streak++; d = shiftDateISO(d, -1); }
+    else if (i === 0) { d = shiftDateISO(d, -1); }
+    else break;
+  }
+  return streak;
+}
+
+/*************************************************************************
+ * 4. GEMINI AI HELPER (Supports Runtime Injection + Optional User Key + Fallback)
+ *************************************************************************/
+const GEMINI_MODEL = 'gemini-2.5-flash';
+
+function cleanJson(str) {
+  if (!str) return '';
+  return str.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+}
+
+async function callGemini(parts, expectJson = true) {
+  const key = (state.apiKey || '').trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+  const body = {
+    contents: [{ role: 'user', parts }],
+    generationConfig: expectJson ? { responseMimeType: 'application/json', temperature: 0.3 } : { temperature: 0.6 }
+  };
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error('API ' + res.status);
+  const data = await res.json();
+  const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  if (!txt) throw new Error('Empty AI response');
+  return expectJson ? JSON.parse(cleanJson(txt)) : txt.trim();
+}
+
+/*************************************************************************
+ * 5. UI HELPERS (Toast, Modal, Diet Dot, Calorie Ring SVG)
+ *************************************************************************/
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  el.classList.remove('hidden'); el.classList.add('flex');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2200);
+}
+
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  const o = document.getElementById('modalOverlay');
+  o.classList.remove('hidden'); o.classList.add('flex');
+  if (window.lucide) lucide.createIcons();
+}
+function closeModal() {
+  const o = document.getElementById('modalOverlay');
+  o.classList.add('hidden'); o.classList.remove('flex');
+}
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target.id === 'modalOverlay') closeModal();
+});
+
+function dietDot(diet) {
+  if (diet === 'nonveg') return `<span class="inline-flex items-center justify-center w-3.5 h-3.5 border border-rose-600 rounded-[3px] shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span></span>`;
+  if (diet === 'egg') return `<span class="inline-flex items-center justify-center w-3.5 h-3.5 border border-amber-500 rounded-[3px] shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span></span>`;
+  return `<span class="inline-flex items-center justify-center w-3.5 h-3.5 border border-emerald-600 rounded-[3px] shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span></span>`;
+}
+
+function renderCalorieRing(eaten, target, mode) {
+  const r = 60, c = 2 * Math.PI * r;
+  const pct = Math.min(1, Math.max(0, eaten / (target || 2000)));
+  const offset = c * (1 - pct);
+  const rem = target - eaten;
+  const isGain = mode === 'gain';
+  const color = eaten > target && !isGain ? '#dc2626' : '#16a34a';
+  return `
+    <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
+      <svg class="w-36 h-36 -rotate-90" viewBox="0 0 144 144">
+        <circle cx="72" cy="72" r="${r}" fill="none" stroke="var(--border)" stroke-width="12" />
+        <circle cx="72" cy="72" r="${r}" fill="none" stroke="${color}" stroke-width="12"
+          stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}" style="transition:stroke-dashoffset 0.55s ease;" />
+      </svg>
+      <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${rem >= 0 ? 'Remaining' : (isGain ? 'Surplus+' : 'Over')}</span>
+        <span class="text-2xl font-extrabold tabular-nums">${Math.abs(rem)}</span>
+        <span class="text-[10px] text-slate-400">kcal</span>
+      </div>
+    </div>
+  `;
+}
+
+/*************************************************************************
+ * 6. SCREEN 1: TODAY (DASHBOARD)
+ *************************************************************************/
+function renderToday() {
+  const m = getMetrics();
+  const totals = getDayTotals(state.selectedDate);
+  const log = ensureDateLog(state.selectedDate);
+  const waterMl = state.waterByDate[state.selectedDate] || 0;
+  const waterPct = Math.min(100, Math.round((waterMl / m.waterGoalMl) * 100));
+  const totalLogged = log.breakfast.length + log.lunch.length + log.dinner.length + log.snacks.length;
+  const streak = getStreak();
+
+  const planLabel = m.mode === 'maintain'
+    ? `Maintain ${state.profile.weightKg} kg`
+    : `${state.profile.weightKg}→${state.profile.targetWeightKg} kg · ${m.delta >= 0 ? '+' : ''}${m.delta} kcal/d`;
+
+  const slots = [
+    { key: 'breakfast', title: 'Breakfast', icon: 'sunrise', share: 0.25 },
+    { key: 'lunch', title: 'Lunch', icon: 'sun', share: 0.35 },
+    { key: 'dinner', title: 'Dinner', icon: 'moon', share: 0.25 },
+    { key: 'snacks', title: 'Snacks', icon: 'cookie', share: 0.15 }
+  ];
+
+  return `
+    <div class="fade-up space-y-3.5">
+      <!-- Top Header -->
+      <div class="flex items-center justify-between pt-1">
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">ThaliTrack</h1>
+          <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100/80 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-bold">🔥 ${streak}d</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-100/80 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-semibold">💧 ${(waterMl/1000).toFixed(1)}L</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchTab('coach')" class="btn-press px-2.5 py-2 rounded-xl bg-[#f0fdf4] dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold text-[#14532d] dark:text-emerald-300 flex items-center gap-1">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Coach
+          </button>
+          <button onclick="toggleDarkMode()" class="btn-press w-9 h-9 rounded-xl card flex items-center justify-center" aria-label="Toggle dark mode">
+            <i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Date Switcher -->
+      <div class="card px-1.5 py-1 flex items-center justify-between">
+        <button onclick="changeDate(-1)" class="btn-press w-9 h-9 rounded-xl flex items-center justify-center"><i data-lucide="chevron-left" class="w-5 h-5 text-slate-500"></i></button>
+        <span class="text-sm font-bold">${formatDateLabel(state.selectedDate)}</span>
+        <button onclick="changeDate(1)" class="btn-press w-9 h-9 rounded-xl flex items-center justify-center"><i data-lucide="chevron-right" class="w-5 h-5 text-slate-500"></i></button>
+      </div>
+
+      <!-- Hero Calorie Card -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <button onclick="switchTab('coach')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-[#14532d] dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70">
+            ${planLabel}
+          </button>
+          <span class="text-xs font-bold tabular-nums text-slate-500">${totals.calories} / ${m.targetCalories} kcal</span>
+        </div>
+
+        ${renderCalorieRing(totals.calories, m.targetCalories, m.mode)}
+
+        <!-- Macro Bars -->
+        <div class="grid grid-cols-3 gap-3 pt-2 border-t border-[var(--border)]">
+          ${macroBar('Protein', totals.protein, m.proteinG, '#0d9488')}
+          ${macroBar('Carbs', totals.carbs, m.carbsG, '#d97706')}
+          ${macroBar('Fat', totals.fat, m.fatG, '#dc2626')}
+        </div>
+
+        <!-- Expandable Micros & Spend Drawer -->
+        <button onclick="state.expandMicros=!state.expandMicros; render();" class="w-full pt-2 border-t border-[var(--border)] flex items-center justify-center gap-1 text-[11px] font-semibold text-slate-500">
+          <span>${state.expandMicros ? 'Hide' : 'Show'} Micros & Daily ₹ Spend</span>
+          <i data-lucide="${state.expandMicros ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+        </button>
+
+        ${state.expandMicros ? `
+          <div class="grid grid-cols-2 gap-3 pt-2 text-[11px] fade-up">
+            <div><div class="flex justify-between font-semibold mb-1"><span>Fiber</span><span class="tabular-nums">${totals.fiber}/${m.fiberG}g</span></div><div class="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${Math.min(100, totals.fiber/m.fiberG*100)}%"></div></div></div>
+            <div><div class="flex justify-between font-semibold mb-1"><span>Sugar</span><span class="tabular-nums">${totals.sugar}/${m.sugarLimitG}g</span></div><div class="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width:${Math.min(100, totals.sugar/m.sugarLimitG*100)}%"></div></div></div>
+            <div><div class="flex justify-between font-semibold mb-1"><span>Sodium</span><span class="tabular-nums">${totals.sodium}/${m.sodiumLimitMg}mg</span></div><div class="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div class="h-full ${totals.sodium>m.sodiumLimitMg?'bg-rose-500':'bg-slate-400'} rounded-full" style="width:${Math.min(100, totals.sodium/m.sodiumLimitMg*100)}%"></div></div></div>
+            <div><div class="flex justify-between font-semibold mb-1"><span>Est. Spend</span><span class="tabular-nums">₹${totals.priceINR}/₹${state.profile.dailyBudgetINR}</span></div><div class="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div class="h-full ${totals.priceINR>state.profile.dailyBudgetINR?'bg-rose-500':'bg-[#14532d]'} rounded-full" style="width:${Math.min(100, totals.priceINR/state.profile.dailyBudgetINR*100)}%"></div></div></div>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- Water Card -->
+      <div class="card p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2 text-xs font-bold">
+            <i data-lucide="droplets" class="w-4 h-4 text-sky-500"></i>
+            <span>Water</span>
+            <span class="text-sky-600 dark:text-sky-400 tabular-nums">${(waterMl/1000).toFixed(2)} / ${(m.waterGoalMl/1000).toFixed(1)}L</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="adjustWater(-250)" class="btn-press w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold text-sm">−</button>
+            <button onclick="adjustWater(250)" class="btn-press px-2.5 h-8 rounded-lg bg-sky-600 text-white text-[11px] font-bold">+250ml</button>
+          </div>
+        </div>
+        <div class="h-2 bg-sky-100 dark:bg-sky-950 rounded-full overflow-hidden">
+          <div class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width:${waterPct}%"></div>
+        </div>
+      </div>
+
+      <!-- Empty Day Sample / Clear Bar -->
+      ${totalLogged === 0 ? `
+        <div class="card p-3.5 bg-[#f0fdf4] dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-[#14532d] dark:text-emerald-300">Start fast with a sample Indian day</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-400">Includes poha, dal-roti, chicken momos & whey.</div>
+          </div>
+          <button onclick="loadSampleDay()" class="btn-press shrink-0 bg-[#14532d] text-white text-xs font-bold px-3 py-2 rounded-xl">Load</button>
+        </div>
+      ` : `
+        <div class="flex justify-end px-1">
+          <button onclick="clearCurrentDay()" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400">Clear Day Log</button>
+        </div>
+      `}
+
+      <!-- 4 Meal Segments -->
+      <div class="space-y-3">
+        ${slots.map(s => {
+          const items = log[s.key] || [];
+          const st = getSlotTotals(items);
+          const hint = Math.round(m.targetCalories * s.share);
+          return `
+            <div class="card overflow-hidden">
+              <div class="px-4 py-3 flex items-center justify-between ${items.length ? 'border-b border-[var(--border)]' : ''}">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-[#f0fdf4] dark:bg-emerald-950/60 text-[#14532d] dark:text-emerald-300 flex items-center justify-center">
+                    <i data-lucide="${s.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <div class="text-sm font-bold">${s.title}</div>
+                    <div class="text-[11px] text-slate-500 tabular-nums">${st.calories} / ~${hint} kcal${items.length ? ` · P${st.protein} C${st.carbs} F${st.fat}` : ''}</div>
+                  </div>
+                </div>
+                <button onclick="jumpToMenuSlot('${s.key}')" class="btn-press bg-[#14532d] text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+                </button>
+              </div>
+              ${items.length ? `
+                <div class="divide-y divide-[var(--border)]">
+                  ${items.map((it, idx) => `
+                    <button onclick="openEditLogModal('${s.key}', ${idx})" class="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">${dietDot(it.diet)}<span class="text-xs font-bold truncate">${it.name}</span>${it.isAI ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">AI</span>' : ''}</div>
+                        <div class="text-[11px] text-slate-500 tabular-nums mt-0.5">${it.qty}× ${it.servingLabel} · <span class="text-protein font-semibold">P ${Math.round(it.protein*it.qty)}g</span> · C ${Math.round(it.carbs*it.qty)}g · F ${Math.round(it.fat*it.qty)}g</div>
+                      </div>
+                      <span class="text-xs font-extrabold tabular-nums shrink-0">${Math.round(it.calories*it.qty)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function macroBar(label, cur, goal, color) {
+  const pct = Math.min(100, Math.round((cur / (goal || 1)) * 100));
+  const rem = Math.round(goal - cur);
+  return `
+    <div>
+      <div class="flex justify-between text-[11px] font-bold mb-1">
+        <span style="color:${color}">${label}</span>
+        <span class="tabular-nums">${Math.round(cur)}/${goal}g</span>
+      </div>
+      <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${color}"></div>
+      </div>
+      <div class="text-[10px] text-slate-400 mt-1 tabular-nums">${rem >= 0 ? rem + 'g left' : Math.abs(rem) + 'g over'}</div>
+    </div>
+  `;
+}
+
+/*************************************************************************
+ * 7. SCREEN 2: MENU (382+ INDIAN & GLOBAL-IN-INDIA VISUAL PICKER)
+ *************************************************************************/
+function filterMenuFoods() {
+  const f = state.menuFilters;
+  let q = (f.query || '').toLowerCase().trim();
+  const qMapped = SYNONYMS[q] || q;
+  const all = getAllFoods();
+
+  return all.filter(item => {
+    if (f.cuisine === 'My Saved' && !item.isSaved) return false;
+    else if (f.cuisine !== 'All' && f.cuisine !== 'My Saved' && item.cuisine !== f.cuisine) return false;
+
+    if (f.diet !== 'all') {
+      if (f.diet === 'veg' && item.diet !== 'veg' && item.diet !== 'vegan') return false;
+      if (f.diet === 'vegan' && item.diet !== 'vegan') return false;
+      if (f.diet === 'egg' && item.diet !== 'egg') return false;
+      if (f.diet === 'nonveg' && item.diet !== 'nonveg') return false;
+    }
+
+    if (f.tag !== 'all') {
+      if (f.tag === 'under50' && item.priceINR > 50) return false;
+      else if (f.tag === 'highpro' && item.protein < 12) return false;
+      else if (f.tag !== 'under50' && f.tag !== 'highpro' && !(item.tags || []).includes(f.tag)) return false;
+    }
+
+    if (q) {
+      const hay = `${item.name} ${item.cuisine} ${item.servingLabel} ${(item.tags||[]).join(' ')}`.toLowerCase();
+      if (!hay.includes(q) && !hay.includes(qMapped)) return false;
+    }
+    return true;
+  });
+}
+
+function renderMenu() {
+  const all = getAllFoods();
+  const counts = {};
+  CUISINES.forEach(c => { counts[c] = 0; });
+  counts['All'] = all.length;
+  all.forEach(x => {
+    if (counts[x.cuisine] !== undefined) counts[x.cuisine]++;
+    if (x.isSaved) counts['My Saved']++;
+  });
+  const list = filterMenuFoods();
+
+  return `
+    <div class="fade-up space-y-3">
+      <div class="flex items-center justify-between pt-1">
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">Menu Picker</h1>
+          <p class="text-xs text-slate-500">${all.length} dishes · adding to <b class="capitalize text-[#14532d] dark:text-emerald-400">${state.menuFilters.targetSlot}</b></p>
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="openCustomFoodModal()" class="btn-press card px-2.5 py-2 text-xs font-bold flex items-center gap-1">+ Custom</button>
+          <button onclick="openAIDishModal()" class="btn-press bg-[#14532d] text-white px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Dish
+          </button>
+        </div>
+      </div>
+
+      <!-- Sticky Search -->
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input id="menuSearchInput" type="text" value="${state.menuFilters.query}" oninput="onMenuSearch(this.value)"
+          placeholder="Search momos, ramyun, pizza, dal, shawarma, golgappa..."
+          class="w-full card pl-10 pr-9 py-3 text-sm focus:outline-none focus:border-emerald-500" />
+        ${state.menuFilters.query ? `<button onclick="onMenuSearch('')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+      </div>
+
+      <!-- Cuisine Pills -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        ${CUISINES.map(c => `
+          <button onclick="setMenuFilter('cuisine','${c}')" class="btn-press shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${state.menuFilters.cuisine===c ? 'bg-[#14532d] text-white border-[#14532d]' : 'card text-slate-600 dark:text-slate-300'}">
+            ${c} <span class="opacity-70 tabular-nums">${counts[c]}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <!-- Diet + Tag Filters -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        ${[{k:'all',l:'All Diets'},{k:'veg',l:'Veg'},{k:'egg',l:'Egg'},{k:'nonveg',l:'Non-Veg'},{k:'vegan',l:'Vegan'}].map(d => `
+          <button onclick="setMenuFilter('diet','${d.k}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${state.menuFilters.diet===d.k ? 'bg-emerald-600 text-white border-emerald-600' : 'card text-slate-600 dark:text-slate-300'}">${d.l}</button>
+        `).join('')}
+        <div class="w-px bg-[var(--border)] mx-0.5 shrink-0"></div>
+        ${[{k:'all',l:'Any'},{k:'under50',l:'Under ₹50'},{k:'highpro',l:'≥12g Protein'},{k:'hostel',l:'Hostel/Easy'},{k:'global',l:'Global'},{k:'street',l:'Street'}].map(t => `
+          <button onclick="setMenuFilter('tag','${t.k}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${state.menuFilters.tag===t.k ? 'bg-amber-600 text-white border-amber-600' : 'card text-slate-600 dark:text-slate-300'}">${t.l}</button>
+        `).join('')}
+      </div>
+
+      <!-- Dish Results -->
+      <div class="text-[11px] text-slate-500 font-semibold px-1">${list.length} items found</div>
+      <div class="space-y-2 pb-2">
+        ${list.length === 0 ? `
+          <div class="card p-6 text-center space-y-3">
+            <p class="text-sm font-bold">Dish not in local list?</p>
+            <p class="text-xs text-slate-500">Ask Gemini AI to calculate macros for "${state.menuFilters.query || 'any dish'}" and save it to your Menu!</p>
+            <button onclick="openAIDishModal()" class="btn-press bg-[#14532d] text-white text-xs font-bold px-4 py-2.5 rounded-xl">✨ Ask AI for This Dish</button>
+          </div>
+        ` : list.map(item => `
+          <button onclick="openFoodModal('${item.id}')" class="w-full card p-3.5 flex items-center justify-between gap-3 text-left btn-press">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                ${dietDot(item.diet)}
+                <span class="text-sm font-bold truncate">${item.name}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5 truncate">${item.servingLabel} · <span class="font-semibold">₹${item.priceINR}</span> · ${item.cuisine}</div>
+              <div class="flex gap-2.5 mt-1 text-[11px] font-bold tabular-nums">
+                <span class="text-protein">P ${item.protein}g</span>
+                <span class="text-carbs">C ${item.carbs}g</span>
+                <span class="text-fat">F ${item.fat}g</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-extrabold tabular-nums">${item.calories}</div>
+              <div class="text-[10px] text-slate-400">kcal</div>
+            </div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/*************************************************************************
+ * 8. SCREEN 3: SCAN (AI PHOTO & TEXT MEAL LOGGER)
+ *************************************************************************/
+function renderScan() {
+  const s = state.scanState;
+  return `
+    <div class="fade-up space-y-4">
+      <div class="pt-1">
+        <h1 class="text-xl font-extrabold tracking-tight">AI Meal Scan</h1>
+        <p class="text-xs text-slate-500">Snap your plate or describe any Indian/global meal in plain text.</p>
+      </div>
+
+      <!-- Slot Picker -->
+      <div class="card p-1 flex gap-1">
+        ${['breakfast','lunch','dinner','snacks'].map(sl => `
+          <button onclick="state.scanState.targetSlot='${sl}'; render();" class="flex-1 py-2 rounded-xl text-xs font-bold capitalize ${s.targetSlot===sl ? 'bg-[#14532d] text-white' : 'text-slate-500'}">${sl}</button>
+        `).join('')}
+      </div>
+
+      <!-- Photo / Gallery Card -->
+      <div class="card p-4 space-y-3">
+        <input id="camInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="onScanFile(event)" />
+        <input id="galInput" type="file" accept="image/*" class="hidden" onchange="onScanFile(event)" />
+
+        ${s.imageDataUrl ? `
+          <div class="relative rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-800 max-h-60 flex items-center justify-center">
+            <img src="${s.imageDataUrl}" class="w-full max-h-60 object-cover" alt="Meal preview" />
+            ${s.isScanning ? `<div class="absolute inset-0 bg-black/25"><div class="scan-line"></div></div>` : ''}
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="document.getElementById('camInput').click()" class="btn-press py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold">Retake</button>
+            <button onclick="runScanPhoto()" ${s.isScanning?'disabled':''} class="btn-press py-2.5 rounded-xl bg-[#14532d] text-white text-xs font-bold">
+              ${s.isScanning ? 'Analyzing...' : '✨ Scan Macros'}
+            </button>
+          </div>
+        ` : `
+          <div class="border-2 border-dashed border-[var(--border)] rounded-2xl p-6 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-[#f0fdf4] dark:bg-emerald-950 text-[#14532d] dark:text-emerald-400 flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="camera" class="w-6 h-6"></i>
+            </div>
+            <div class="text-sm font-bold">Snap Your Thali or Plate</div>
+            <div class="text-xs text-slate-500 mt-0.5 mb-4">Works for momos, biryanis, pizzas, dal-chawal & more.</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="document.getElementById('camInput').click()" class="btn-press py-3 rounded-xl bg-[#14532d] text-white text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="camera" class="w-4 h-4"></i> Camera</button>
+              <button onclick="document.getElementById('galInput').click()" class="btn-press py-3 rounded-xl border border-[var(--border)] text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="image" class="w-4 h-4"></i> Gallery</button>
+            </div>
+          </div>
+        `}
+      </div>
+
+      <!-- Describe Meal Text Mode -->
+      <div class="card p-4 space-y-2.5">
+        <div class="text-xs font-bold flex items-center gap-1.5"><i data-lucide="message-square-text" class="w-4 h-4 text-emerald-600"></i> Or Describe Your Meal</div>
+        <textarea rows="2" oninput="state.scanState.textInput=this.value" placeholder="e.g. 6 steamed chicken momos + red chutney" class="w-full bg-transparent border border-[var(--border)] rounded-xl p-3 text-sm focus:outline-none focus:border-emerald-500 resize-none">${s.textInput||''}</textarea>
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          ${[
+            '6 steamed chicken momos + red chutney',
+            '2 aloo paratha, 1 katori dahi, 1 iced coffee',
+            '1 bowl Shin Ramyun with 2 boiled eggs'
+          ].map(ex => `<button onclick="state.scanState.textInput='${ex}'; render();" class="shrink-0 text-[10px] font-semibold px-2.5 py-1.5 rounded-full bg-[#f0fdf4] dark:bg-emerald-950/60 text-[#14532d] dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800">${ex}</button>`).join('')}
+        </div>
+        <button onclick="runScanText()" ${s.isScanning?'disabled':''} class="btn-press w-full py-3 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+          ${s.isScanning ? 'Estimating...' : '✨ Estimate Macros with AI'}
+        </button>
+      </div>
+
+      ${s.error ? `<div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs">${s.error}</div>` : ''}
+
+      ${s.results.length ? `
+        <div class="card p-4 space-y-3 fade-up">
+          <div class="flex justify-between items-center">
+            <span class="text-sm font-bold">Detected Items</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Editable</span>
+          </div>
+          ${s.notes ? `<p class="text-[11px] text-slate-500">${s.notes}</p>` : ''}
+          <div class="space-y-2">
+            ${s.results.map((it, idx) => `
+              <div class="border border-[var(--border)] rounded-xl p-3 flex items-center justify-between gap-2">
+                <label class="flex items-start gap-2.5 flex-1 min-w-0">
+                  <input type="checkbox" ${it.selected?'checked':''} onchange="state.scanState.results[${idx}].selected=!state.scanState.results[${idx}].selected; render();" class="mt-1 accent-emerald-600 w-4 h-4" />
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold truncate">${it.name}</div>
+                    <div class="text-[11px] text-slate-500">${it.servingLabel} · ₹${it.priceINR||30}</div>
+                    <div class="text-[11px] font-bold tabular-nums mt-0.5">${Math.round(it.calories*it.qty)} kcal · <span class="text-protein">P${Math.round(it.protein*it.qty)}</span> · <span class="text-carbs">C${Math.round(it.carbs*it.qty)}</span> · <span class="text-fat">F${Math.round(it.fat*it.qty)}</span></div>
+                  </div>
+                </label>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="state.scanState.results[${idx}].qty=Math.max(0.5,state.scanState.results[${idx}].qty-0.5); render();" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold text-xs">−</button>
+                  <span class="text-xs font-bold w-6 text-center tabular-nums">${it.qty}×</span>
+                  <button onclick="state.scanState.results[${idx}].qty=state.scanState.results[${idx}].qty+0.5; render();" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold text-xs">+</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="commitScan(false)" class="btn-press py-3 rounded-xl bg-[#14532d] text-white text-xs font-bold">Log Checked Items</button>
+            <button onclick="commitScan(true)" class="btn-press py-3 rounded-xl border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold">Log + Save to Menu</button>
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+/*************************************************************************
+ * 9. SCREEN 4: COACH (SEVERITY PACING ENGINE + PROJECTION CHART + AI CHAT)
+ *************************************************************************/
+function renderProjectionSVG(m) {
+  const w0 = state.profile.weightKg;
+  const wT = state.profile.targetWeightKg;
+  const wks = Math.max(4, m.estWeeks || 10);
+  const W = 340, H = 128, pad = 22;
+
+  const minW = Math.min(w0, wT) - 0.8;
+  const maxW = Math.max(w0, wT) + 0.8;
+  const x = i => pad + (i / wks) * (W - pad * 2);
+  const y = val => H - pad - ((val - minW) / (maxW - minW)) * (H - pad * 2);
+
+  let pts = '';
+  let comparePts = '';
+  for (let i = 0; i <= wks; i++) {
+    const val = w0 + (wT - w0) * (i / wks);
+    pts += `${x(i).toFixed(1)},${y(val).toFixed(1)} `;
+    const slowVal = w0 + (wT - w0) * Math.min(1, (i / wks) * 0.65);
+    comparePts += `${x(i).toFixed(1)},${y(slowVal).toFixed(1)} `;
+  }
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-32">
+      <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="var(--border)" stroke-width="1" />
+      <polyline fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" points="${comparePts}" />
+      <polyline fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" points="${pts}" />
+      <circle cx="${x(0)}" cy="${y(w0)}" r="4.5" fill="#14532d" />
+      <circle cx="${x(wks*0.5)}" cy="${y((w0+wT)/2)}" r="3.5" fill="#16a34a" />
+      <circle cx="${x(wks)}" cy="${y(wT)}" r="5" fill="#f59e0b" />
+      <text x="${x(0)}" y="${y(w0)-9}" font-size="10" font-weight="700" fill="var(--text)">${w0}kg</text>
+      <text x="${x(wks)-24}" y="${y(wT)-9}" font-size="10" font-weight="700" fill="#16a34a">${wT}kg</text>
+      <text x="${pad}" y="${H-6}" font-size="9" fill="#94a3b8">Now</text>
+      <text x="${W-pad-38}" y="${H-6}" font-size="9" fill="#94a3b8">Wk ${wks}</text>
+    </svg>
+  `;
+}
+
+function renderCoach() {
+  const m = getMetrics();
+  const totals = getDayTotals(state.selectedDate);
+  const remCal = m.targetCalories - totals.calories;
+  const remPro = Math.max(0, Math.round(m.proteinG - totals.protein));
+
+  const tiers = m.mode === 'gain'
+    ? [
+        { k: 'gentle', name: 'Gentle (Lean)', delta: 250, rate: '+0.25 kg/wk', note: 'Minimal fat gain' },
+        { k: 'steady', name: 'Steady', delta: 500, rate: '+0.50 kg/wk', note: 'Recommended' },
+        { k: 'aggressive', name: 'Aggressive', delta: 750, rate: '+0.75 kg/wk', note: 'Faster bulk' },
+        { k: 'extreme', name: 'Extreme', delta: 1000, rate: '+1.00 kg/wk', note: 'Higher fat spill' }
+      ]
+    : [
+        { k: 'gentle', name: 'Gentle', delta: -300, rate: '-0.27 kg/wk', note: 'Easy & sustainable' },
+        { k: 'steady', name: 'Steady', delta: -500, rate: '-0.45 kg/wk', note: 'Recommended' },
+        { k: 'aggressive', name: 'Aggressive', delta: -750, rate: '-0.68 kg/wk', note: '≥1.6g/kg protein' },
+        { k: 'extreme', name: 'Extreme', delta: -1000, rate: '-0.90 kg/wk', note: 'Safety floor active' }
+      ];
+
+  const chips = m.mode === 'gain'
+    ? ['Give me +500 kcal easy student snacks', 'Cheap high-calorie hostel breakfast', 'How to hit protein & bulk on ₹' + state.profile.dailyBudgetINR + '?', 'Review my meals logged today']
+    : ['Low-calorie Indian dinner ideas', 'How to hit protein in a cut?', 'Review my meals logged today', 'Healthy swap for momos & chai'];
+
+  return `
+    <div class="fade-up space-y-4">
+      <div class="pt-1">
+        <h1 class="text-xl font-extrabold tracking-tight">AI Coach & Goal Pace</h1>
+        <p class="text-xs text-slate-500">Custom timeline severity engine + personalized Indian coaching.</p>
+      </div>
+
+      <!-- Goal Transformation Card -->
+      <div class="card p-4 space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="text-xs">
+            <span class="text-slate-500 font-semibold block mb-1">Current Weight (kg)</span>
+            <input type="number" step="0.1" value="${state.profile.weightKg}" onchange="updateWeight(Number(this.value))" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2 text-sm font-bold tabular-nums" />
+          </label>
+          <label class="text-xs">
+            <span class="text-slate-500 font-semibold block mb-1">Target Weight (kg)</span>
+            <input type="number" step="0.1" value="${state.profile.targetWeightKg}" onchange="state.profile.targetWeightKg=Number(this.value); saveState(); render();" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2 text-sm font-bold tabular-nums" />
+          </label>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-[#f0fdf4] dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase text-[#14532d] dark:text-emerald-300">${m.mode === 'gain' ? 'Weight Gain Plan' : m.mode === 'loss' ? 'Fat Loss Plan' : 'Maintain Plan'}</div>
+            <div class="text-sm font-extrabold tabular-nums mt-0.5">${m.targetCalories} kcal/day · ${m.proteinG}g P</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-300">${m.estWeeks} wks</div>
+            <div class="text-[10px] text-slate-500">${m.finishDateLabel}</div>
+          </div>
+        </div>
+
+        <!-- 4 Severity Tiers -->
+        ${m.mode !== 'maintain' ? `
+          <div class="grid grid-cols-2 gap-2">
+            ${tiers.map(t => {
+              const active = state.goalPlan.paceKey === t.k;
+              return `
+                <button onclick="selectPaceTier('${t.k}', ${t.delta})" class="btn-press p-2.5 rounded-xl border text-left transition-colors ${active ? 'bg-[#14532d] text-white border-[#14532d]' : 'border-[var(--border)]'}">
+                  <div class="text-xs font-bold flex justify-between"><span>${t.name}</span><span>${t.delta>0?'+':''}${t.delta}</span></div>
+                  <div class="text-[10px] opacity-80 mt-0.5">${t.rate} · ${t.note}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Custom Timeline Slider -->
+          <div class="pt-1 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold">
+              <span>Custom Timeline</span>
+              <span class="text-emerald-600 tabular-nums">${m.estWeeks} weeks (~${(m.estWeeks/4.33).toFixed(1)} mo)</span>
+            </div>
+            <input type="range" min="4" max="40" value="${Math.min(40, Math.max(4, m.estWeeks))}" oninput="setCustomWeeks(Number(this.value))" class="w-full" />
+            <div class="flex gap-1.5">
+              ${[4, 8, 12, 16, 24].map(w => `<button onclick="setCustomWeeks(${w})" class="flex-1 py-1 rounded-lg text-[10px] font-bold border border-[var(--border)]">${Math.round(w/4)} mo</button>`).join('')}
+            </div>
+          </div>
+
+          ${Math.abs(m.delta) >= 900 || m.hitFloor ? `
+            <div class="text-[11px] p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300">
+              <b>Safety note:</b> ${m.hitFloor ? `Enforcing safe minimum floor of ${m.safeFloor} kcal/day.` : 'Extreme pace can cause digestive load or excess fat/muscle shift. Track weekly waist & energy.'}
+            </div>
+          ` : ''}
+
+          <!-- Projected Curve -->
+          <div class="pt-2">
+            <div class="text-[11px] font-bold text-slate-500 uppercase mb-1">Projected Weight Curve (vs Gentle pace)</div>
+            ${renderProjectionSVG(m)}
+            <div class="text-[10px] text-slate-400">Using ~${m.kcalPerKg} kcal/kg energy equivalence. Educational guidance only.</div>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- Interactive AI Coach Chat -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-[#14532d] dark:text-emerald-400 flex items-center gap-1.5">
+            <i data-lucide="bot" class="w-4 h-4"></i> ThaliTrack AI Coach
+          </div>
+          <span class="text-[10px] font-semibold text-slate-400">Context-aware</span>
+        </div>
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          ${chips.map(c => `<button onclick="sendCoachMessage('${c.replace(/'/g,"\\'")}')" class="shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-[#f0fdf4] dark:bg-emerald-950/60 text-[#14532d] dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800">${c}</button>`).join('')}
+        </div>
+
+        <div id="coachMessages" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+          ${state.coachChat.map(msg => `
+            <div class="flex ${msg.role==='user' ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${msg.role==='user' ? 'bg-[#14532d] text-white rounded-br-sm' : 'bg-slate-100 dark:bg-slate-800 text-[var(--text)] rounded-bl-sm'}">${msg.text}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <form onsubmit="submitCoachForm(event)" class="flex gap-2">
+          <input id="coachInput" type="text" placeholder="Ask coach (e.g. best post-gym hostel meal)..." class="flex-1 bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-emerald-500" />
+          <button type="submit" class="btn-press bg-[#14532d] text-white px-4 rounded-xl text-xs font-bold">Send</button>
+        </form>
+      </div>
+
+      <!-- Smart Remaining Gap Helper -->
+      <div class="card p-3.5 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold">Today's Gap</div>
+          <div class="text-[11px] text-slate-500 tabular-nums">${remCal > 0 ? `${remCal} kcal & ${remPro}g protein left` : 'Daily calorie target hit!'}</div>
+        </div>
+        <button onclick="state.menuFilters.tag='highpro'; switchTab('menu');" class="btn-press bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">Find Meals</button>
+      </div>
+    </div>
+  `;
+}
+
+/*************************************************************************
+ * 10. SCREEN 5: PROFILE (BMI, BODY TYPE, ROLE, BUDGET, CHARTS, BACKUP)
+ *************************************************************************/
+function renderMiniBarChart(m) {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = shiftDateISO(getTodayISO(), -i);
+    days.push({ lbl: new Date(d + 'T12:00:00').toLocaleDateString('en-IN', { weekday: 'narrow' }), cal: getDayTotals(d).calories });
+  }
+  const maxC = Math.max(m.targetCalories * 1.15, ...days.map(x => x.cal), 500);
+  const W = 320, H = 100;
+  return `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-24">
+      <line x1="0" y1="${H - 18 - (m.targetCalories/maxC)*(H-26)}" x2="${W}" y2="${H - 18 - (m.targetCalories/maxC)*(H-26)}" stroke="#f59e0b" stroke-dasharray="4 3" stroke-width="1.5" />
+      ${days.map((d, idx) => {
+        const bw = 28, gap = (W - 7*bw)/6;
+        const x = idx * (bw + gap);
+        const h = Math.max(4, (d.cal/maxC)*(H-26));
+        return `<rect x="${x}" y="${H-18-h}" width="${bw}" height="${h}" rx="6" fill="${d.cal>0?'#16a34a':'var(--border)'}" />
+                <text x="${x+bw/2}" y="${H-4}" font-size="10" text-anchor="middle" fill="#94a3b8">${d.lbl}</text>`;
+      }).join('')}
+    </svg>
+  `;
+}
+
+function renderProfile() {
+  const p = state.profile;
+  const m = getMetrics();
+  const bmiPct = Math.min(100, Math.max(0, ((m.bmi - 14) / (32 - 14)) * 100));
+
+  return `
+    <div class="fade-up space-y-4">
+      <div class="flex items-center justify-between pt-1">
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">Profile & Goals</h1>
+          <p class="text-xs text-slate-500">Asian-Indian ICMR BMI · Body Type · Backup</p>
+        </div>
+        <button onclick="openInstallGuide()" class="btn-press card px-2.5 py-2 text-xs font-bold text-[#14532d] dark:text-emerald-400">iPhone App</button>
+      </div>
+
+      <!-- Asian-Indian ICMR BMI Card -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-slate-400">Asian-Indian BMI</div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span class="text-3xl font-extrabold tabular-nums">${m.bmi}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.icmrBadge}">${m.icmrCat}</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400">Healthy range (ICMR)</div>
+            <div class="text-xs font-bold tabular-nums">${m.healthyMinKg}–${m.healthyMaxKg} kg</div>
+          </div>
+        </div>
+        <div class="relative h-2.5 rounded-full overflow-hidden flex">
+          <div class="bg-sky-400" style="width:25%"></div>
+          <div class="bg-emerald-500" style="width:25%"></div>
+          <div class="bg-amber-400" style="width:12%"></div>
+          <div class="bg-rose-500" style="width:38%"></div>
+          <div class="absolute top-0 bottom-0 w-1 bg-slate-900 dark:bg-white rounded" style="left:${bmiPct}%"></div>
+        </div>
+        <div class="text-[10px] text-slate-400">ICMR Cutoffs: &lt;18.5 Underweight · 18.5–22.9 Normal · 23–24.9 Overweight · ≥25 Obese (2024 guideline also notes waist &amp; &gt;27.5 risk).</div>
+      </div>
+
+      <!-- Personal Stats -->
+      <div class="card p-4 space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Body Stats</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="text-xs"><span class="text-slate-500 block mb-1">Name</span><input value="${p.name}" onchange="state.profile.name=this.value; saveState();" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2 text-sm" /></label>
+          <label class="text-xs"><span class="text-slate-500 block mb-1">Age</span><input type="number" value="${p.age}" onchange="state.profile.age=Number(this.value); saveState(); render();" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2 text-sm tabular-nums" /></label>
+          <label class="text-xs"><span class="text-slate-500 block mb-1">Height (cm)</span><input type="number" value="${p.heightCm}" onchange="state.profile.heightCm=Number(this.value); saveState(); render();" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2 text-sm tabular-nums" /></label>
+          <label class="text-xs"><span class="text-slate-500 block mb-1">Weight (kg)</span><input type="number" step="0.1" value="${p.weightKg}" onchange="updateWeight(Number(this.value))" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2 text-sm tabular-nums" /></label>
+        </div>
+        <label class="text-xs block"><span class="text-slate-500 block mb-1">Activity Level</span>
+          <select onchange="state.profile.activity=Number(this.value); saveState(); render();" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2 text-sm">
+            <option value="1.2" ${p.activity==1.2?'selected':''}>Sedentary (Desk / Studying)</option>
+            <option value="1.375" ${p.activity==1.375?'selected':''}>Lightly Active (1–3 days/wk)</option>
+            <option value="1.55" ${p.activity==1.55?'selected':''}>Moderate (3–5 days/wk)</option>
+            <option value="1.725" ${p.activity==1.725?'selected':''}>Very Active (6–7 days/wk)</option>
+            <option value="1.9" ${p.activity==1.9?'selected':''}>Athlete / Intense Training</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Body Type, Role & Budget -->
+      <div class="card p-4 space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Body Type & Lifestyle</div>
+        <div class="grid grid-cols-3 gap-2">
+          ${[{k:'ectomorph',n:'Ectomorph',d:'50/25/25'},{k:'mesomorph',n:'Mesomorph',d:'40/30/30'},{k:'endomorph',n:'Endomorph',d:'25/35/40'}].map(b => `
+            <button onclick="state.profile.bodyType='${b.k}'; state.profile.customMacroOverride=false; saveState(); render();" class="p-2 rounded-xl border text-center ${p.bodyType===b.k?'bg-[#14532d] text-white border-[#14532d]':'border-[var(--border)]'}">
+              <div class="text-xs font-bold">${b.n}</div><div class="text-[10px] opacity-75">${b.d}</div>
+            </button>
+          `).join('')}
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          ${['student','professional','homemaker'].map(r => `
+            <button onclick="state.profile.role='${r}'; saveState(); render();" class="py-2 rounded-xl border text-xs font-bold capitalize ${p.role===r?'bg-emerald-600 text-white border-emerald-600':'border-[var(--border)]'}">${r}</button>
+          `).join('')}
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1"><span>Daily Food Budget</span><span class="text-emerald-600 tabular-nums">₹${p.dailyBudgetINR}/day</span></div>
+          <input type="range" min="100" max="1200" step="50" value="${p.dailyBudgetINR}" oninput="state.profile.dailyBudgetINR=Number(this.value); saveState(); render();" class="w-full" />
+        </div>
+      </div>
+
+      <!-- 7-Day Trend -->
+      <div class="card p-4 space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">7-Day Calories vs Goal</div>
+        ${renderMiniBarChart(m)}
+      </div>
+
+      <!-- Gemini API Key + Backup -->
+      <div class="card p-4 space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Optional Gemini API Key (Standalone iPhone)</div>
+        <input type="password" value="${state.apiKey}" onchange="state.apiKey=this.value.trim(); saveState(); showToast('API key updated');" placeholder="Paste AIza... key (optional)" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2 text-xs" />
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackup()" class="btn-press py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold">Export JSON</button>
+          <button onclick="document.getElementById('jsonImportInput').click()" class="btn-press py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold">Import JSON</button>
+        </div>
+        <button onclick="if(confirm('Reset all local data?')){localStorage.removeItem(STORAGE_KEY); state=structuredClone(DEFAULT_STATE); render(); showToast('Reset complete');}" class="w-full py-2 text-xs font-bold text-rose-600">Reset All Data</button>
+      </div>
+    </div>
+  `;
+}
+
+/*************************************************************************
+ * 11. MODALS (SERVING PICKER, EDIT LOG, CUSTOM FOOD, AI DISH, INSTALL)
+ *************************************************************************/
+let modalFood = null, modalQty = 1, modalSlot = 'lunch';
+
+function openFoodModal(id) {
+  const f = getAllFoods().find(x => x.id === id);
+  if (!f) return;
+  modalFood = f; modalQty = 1; modalSlot = state.menuFilters.targetSlot || 'lunch';
+  renderFoodModal();
+}
+
+function renderFoodModal() {
+  const f = modalFood, q = modalQty;
+  const isPiece = f.servingLabel.toLowerCase().includes('1 pc');
+  const presets = isPiece ? [1, 3, 6, 8] : [0.5, 1, 1.5, 2, 3];
+
+  openModal(`
+    <div class="space-y-4">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <div class="flex items-center gap-1.5">${dietDot(f.diet)}<h3 class="text-base font-extrabold">${f.name}</h3></div>
+          <p class="text-xs text-slate-500 mt-0.5">${f.servingLabel} · ₹${f.priceINR} · ${f.cuisine}</p>
+        </div>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2 text-center bg-[#f0fdf4] dark:bg-emerald-950/50 rounded-2xl p-3 tabular-nums">
+        <div><div class="text-base font-extrabold">${Math.round(f.calories*q)}</div><div class="text-[10px] text-slate-500">kcal</div></div>
+        <div><div class="text-base font-extrabold text-protein">${(f.protein*q).toFixed(1)}g</div><div class="text-[10px] text-slate-500">Protein</div></div>
+        <div><div class="text-base font-extrabold text-carbs">${(f.carbs*q).toFixed(1)}g</div><div class="text-[10px] text-slate-500">Carbs</div></div>
+        <div><div class="text-base font-extrabold text-fat">${(f.fat*q).toFixed(1)}g</div><div class="text-[10px] text-slate-500">Fat</div></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button onclick="modalQty=Math.max(0.25,Number((modalQty-0.5).toFixed(2))); renderFoodModal();" class="w-9 h-9 rounded-xl border border-[var(--border)] font-bold">−</button>
+          <span class="text-sm font-extrabold w-10 text-center tabular-nums">${q}×</span>
+          <button onclick="modalQty=Number((modalQty+0.5).toFixed(2)); renderFoodModal();" class="w-9 h-9 rounded-xl border border-[var(--border)] font-bold">+</button>
+        </div>
+        <div class="flex gap-1">
+          ${presets.map(p => `<button onclick="modalQty=${p}; renderFoodModal();" class="px-2.5 py-2 rounded-xl text-xs font-bold border ${q===p?'bg-[#14532d] text-white border-[#14532d]':'border-[var(--border)]'}">${p}${isPiece?'pc':'×'}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5">
+        ${['breakfast','lunch','dinner','snacks'].map(sl => `<button onclick="modalSlot='${sl}'; renderFoodModal();" class="py-2 rounded-xl text-xs font-bold capitalize border ${modalSlot===sl?'bg-emerald-600 text-white border-emerald-600':'border-[var(--border)]'}">${sl}</button>`).join('')}
+      </div>
+
+      <button onclick="commitAddFood()" class="btn-press w-full py-3.5 rounded-2xl bg-[#14532d] text-white text-sm font-extrabold">
+        Add to <span class="capitalize">${modalSlot}</span> · ₹${Math.round(f.priceINR*q)}
+      </button>
+    </div>
+  `);
+}
+
+function commitAddFood() {
+  ensureDateLog(state.selectedDate)[modalSlot].push({ ...modalFood, qty: modalQty });
+  saveState(); closeModal(); showToast(`Added ${modalFood.name}`); render();
+}
+
+function openEditLogModal(slot, idx) {
+  const it = ensureDateLog(state.selectedDate)[slot][idx];
+  if (!it) return;
+  openModal(`
+    <div class="space-y-4">
+      <div class="flex justify-between items-center"><h3 class="text-base font-extrabold">${it.name}</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <div class="flex items-center justify-center gap-4">
+        <button onclick="updateLogQty('${slot}',${idx},-0.5)" class="w-11 h-11 rounded-2xl border border-[var(--border)] text-lg font-bold">−</button>
+        <span class="text-xl font-extrabold tabular-nums">${it.qty}×</span>
+        <button onclick="updateLogQty('${slot}',${idx},0.5)" class="w-11 h-11 rounded-2xl border border-[var(--border)] text-lg font-bold">+</button>
+      </div>
+      <button onclick="deleteLogItem('${slot}',${idx})" class="w-full py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 font-bold text-sm">Delete Entry</button>
+    </div>
+  `);
+}
+function updateLogQty(slot, idx, delta) {
+  const it = ensureDateLog(state.selectedDate)[slot][idx];
+  if (!it) return;
+  it.qty = Math.max(0.5, Number((it.qty + delta).toFixed(1)));
+  saveState(); openEditLogModal(slot, idx); render();
+}
+function deleteLogItem(slot, idx) {
+  ensureDateLog(state.selectedDate)[slot].splice(idx, 1);
+  saveState(); closeModal(); showToast('Deleted'); render();
+}
+
+function openCustomFoodModal() {
+  openModal(`
+    <form onsubmit="saveCustomFood(event)" class="space-y-3">
+      <div class="flex justify-between items-center"><h3 class="text-base font-extrabold">Add Custom Dish</h3><button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <input required name="name" placeholder="Dish name" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <input required name="servingLabel" placeholder="Serving (e.g. 1 bowl)" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm" />
+        <input required type="number" name="calories" placeholder="kcal" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm" />
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <input required type="number" step="0.1" name="protein" placeholder="P (g)" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm" />
+        <input required type="number" step="0.1" name="carbs" placeholder="C (g)" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm" />
+        <input required type="number" step="0.1" name="fat" placeholder="F (g)" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input type="number" name="priceINR" value="40" placeholder="₹ price" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm" />
+        <select name="diet" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm"><option value="veg">Veg</option><option value="egg">Egg</option><option value="nonveg">Non-Veg</option><option value="vegan">Vegan</option></select>
+      </div>
+      <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#14532d] text-white font-bold text-sm">Save to My Menu</button>
+    </form>
+  `);
+}
+
+function saveCustomFood(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const f = {
+    id: 'saved_' + Date.now(), name: fd.get('name').toString().trim(), cuisine: 'My Saved',
+    servingLabel: fd.get('servingLabel').toString().trim(), calories: Number(fd.get('calories')),
+    protein: Number(fd.get('protein')), carbs: Number(fd.get('carbs')), fat: Number(fd.get('fat')),
+    fiber: 2, sugar: 1, sodium: 300, priceINR: Number(fd.get('priceINR')) || 30,
+    diet: fd.get('diet').toString(), tags: ['custom'], isSaved: true
+  };
+  state.savedFoods.unshift(f); saveState(); closeModal(); showToast('Saved to My Menu!'); render();
+}
+
+function openAIDishModal() {
+  openModal(`
+    <form onsubmit="runAIDishLookup(event)" class="space-y-3">
+      <div class="flex justify-between items-center"><h3 class="text-base font-extrabold">Ask AI for Any Dish</h3><button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <p class="text-xs text-slate-500">Type any restaurant brand, street dish, or combo in India:</p>
+      <input required name="dish" value="${state.menuFilters.query}" placeholder="e.g. Starbucks Java Chip Frappuccino Tall" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm" />
+      <button type="submit" id="aiDishBtn" class="w-full py-3.5 rounded-2xl bg-[#14532d] text-white font-bold text-sm">✨ Estimate Macros & Save</button>
+    </form>
+  `);
+}
+
+async function runAIDishLookup(e) {
+  e.preventDefault();
+  const dish = new FormData(e.target).get('dish').toString().trim();
+  const btn = document.getElementById('aiDishBtn');
+  btn.textContent = 'Estimating...'; btn.disabled = true;
+  try {
+    const prompt = `Estimate realistic nutrition for this food available in India: "${dish}". Return STRICT JSON: {"name":"","servingLabel":"","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"priceINR":0,"diet":"veg"}`;
+    const r = await callGemini([{ text: prompt }], true);
+    const f = { ...r, id: 'ai_' + Date.now(), cuisine: 'My Saved', tags: ['ai'], isSaved: true, isAI: true };
+    state.savedFoods.unshift(f);
+    ensureDateLog(state.selectedDate)[state.menuFilters.targetSlot].push({ ...f, qty: 1 });
+    saveState(); closeModal(); showToast(`Logged & saved ${f.name}!`); render();
+  } catch {
+    showToast('AI offline — use + Custom to enter manually');
+    closeModal();
+  }
+}
+
+function openInstallGuide() {
+  openModal(`
+    <div class="space-y-3">
+      <div class="flex justify-between items-center"><h3 class="text-base font-extrabold">Install on iPhone</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <ol class="text-xs space-y-2 text-slate-600 dark:text-slate-300 leading-relaxed">
+        <li><b>1.</b> Open this app in <b>Safari</b> on your iPhone.</li>
+        <li><b>2.</b> Tap the <b>Share</b> button (square with up arrow).</li>
+        <li><b>3.</b> Tap <b>Add to Home Screen</b>.</li>
+        <li><b>4.</b> Turn ON <b>Open as Web App</b> and tap <b>Add</b>.</li>
+      </ol>
+      <button onclick="closeModal()" class="w-full py-3 rounded-2xl bg-[#14532d] text-white text-xs font-bold">Done</button>
+    </div>
+  `);
+}
+
+/*************************************************************************
+ * 12. ACTIONS (SCAN, COACH CHAT, PACING, BACKUP)
+ *************************************************************************/
+function switchTab(t) { state.activeTab = t; document.getElementById('mainScroll').scrollTop = 0; render(); }
+function toggleDarkMode() { state.darkMode = !state.darkMode; applyTheme(); saveState(); render(); }
+function changeDate(d) { state.selectedDate = shiftDateISO(state.selectedDate, d); render(); }
+function adjustWater(ml) { state.waterByDate[state.selectedDate] = Math.max(0, (state.waterByDate[state.selectedDate]||0) + ml); saveState(); render(); }
+function jumpToMenuSlot(sl) { state.menuFilters.targetSlot = sl; switchTab('menu'); }
+function onMenuSearch(v) { state.menuFilters.query = v; render(); const inp = document.getElementById('menuSearchInput'); if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); } }
+function setMenuFilter(k, v) { state.menuFilters[k] = v; render(); }
+
+function loadSampleDay() {
+  const log = ensureDateLog(state.selectedDate);
+  const byName = n => HYDRATED_FOODS.find(x => x.name.includes(n)) || HYDRATED_FOODS[0];
+  log.breakfast = [{ ...byName('Kanda Poha'), qty: 1 }, { ...byName('Boiled Whole Egg'), qty: 2 }];
+  log.lunch = [{ ...byName('Rajma Chawal'), qty: 1 }, { ...byName('Plain Curd'), qty: 1 }];
+  log.snacks = [{ ...byName('Steamed Chicken Momos (Plate)'), qty: 1 }];
+  log.dinner = [{ ...byName('Whey Protein'), qty: 1 }, { ...byName('Phulka'), qty: 2 }, { ...byName('Palak Paneer'), qty: 1 }];
+  state.waterByDate[state.selectedDate] = 1750;
+  saveState(); showToast('Loaded sample day!'); render();
+}
+function clearCurrentDay() {
+  state.mealLogsByDate[state.selectedDate] = { breakfast: [], lunch: [], dinner: [], snacks: [] };
+  saveState(); showToast('Day cleared'); render();
+}
+
+function selectPaceTier(k, delta) { state.goalPlan.paceKey = k; state.goalPlan.dailyDelta = delta; saveState(); render(); }
+function setCustomWeeks(weeks) {
+  const m = getMetrics();
+  if (m.mode === 'maintain') return;
+  const kcalPerKg = m.mode === 'gain' ? 7000 : 7700;
+  const rawDelta = Math.round(((m.diffKg * kcalPerKg) / (weeks * 7)) / 25) * 25;
+  state.goalPlan.paceKey = 'custom';
+  state.goalPlan.dailyDelta = rawDelta;
+  state.goalPlan.weeks = weeks;
+  saveState(); render();
+}
+
+function updateWeight(kg) {
+  if (!kg || kg < 25) return;
+  state.profile.weightKg = kg;
+  const d = getTodayISO();
+  const row = state.weightHistory.find(x => x.date === d);
+  if (row) row.kg = kg; else state.weightHistory.push({ date: d, kg });
+  saveState(); render();
+}
+
+function onScanFile(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    state.scanState.imageDataUrl = r.result;
+    state.scanState.imageMime = file.type || 'image/jpeg';
+    state.scanState.imageBase64 = r.result.split(',')[1];
+    state.scanState.results = []; state.scanState.error = ''; render();
+  };
+  r.readAsDataURL(file);
+}
+
+async function runScanPhoto() {
+  state.scanState.isScanning = true; state.scanState.error = ''; render();
+  try {
+    const res = await callGemini([
+      { text: 'Identify each food item in this Indian/global meal photo. Return STRICT JSON: {"notes":"","items":[{"name":"","servingLabel":"","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"priceINR":0,"diet":"veg"}]}' },
+      { inlineData: { mimeType: state.scanState.imageMime, data: state.scanState.imageBase64 } }
+    ], true);
+    state.scanState.notes = res.notes || '';
+    state.scanState.results = (res.items || []).map((x, i) => ({ ...x, id: 'sc_'+Date.now()+i, qty: 1, selected: true }));
+  } catch {
+    state.scanState.error = 'AI scan unavailable offline — try the Menu Picker or add a Gemini key in Profile.';
+  } finally { state.scanState.isScanning = false; render(); }
+}
+
+async function runScanText() {
+  const txt = (state.scanState.textInput || '').trim();
+  if (!txt) return showToast('Enter a meal description first');
+  state.scanState.isScanning = true; state.scanState.error = ''; render();
+  try {
+    const res = await callGemini([
+      { text: `Parse this meal into items with accurate nutrition: "${txt}". Return STRICT JSON: {"notes":"","items":[{"name":"","servingLabel":"","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"priceINR":0,"diet":"veg"}]}` }
+    ], true);
+    state.scanState.notes = res.notes || '';
+    state.scanState.results = (res.items || []).map((x, i) => ({ ...x, id: 'st_'+Date.now()+i, qty: 1, selected: true }));
+  } catch {
+    // Smart offline keyword match fallback
+    const q = txt.toLowerCase();
+    const hits = HYDRATED_FOODS.filter(f => q.includes(f.name.toLowerCase().split(' ')[0])).slice(0, 3);
+    if (hits.length) {
+      state.scanState.notes = 'Offline menu match used (add API key for full AI parsing).';
+      state.scanState.results = hits.map(x => ({ ...x, qty: 1, selected: true }));
+    } else {
+      state.scanState.error = 'Could not connect to AI — use Menu Picker or search there.';
+    }
+  } finally { state.scanState.isScanning = false; render(); }
+}
+
+function commitScan(saveToMenu) {
+  const picked = state.scanState.results.filter(x => x.selected);
+  if (!picked.length) return showToast('Select at least one item');
+  const log = ensureDateLog(state.selectedDate);
+  picked.forEach(it => {
+    log[state.scanState.targetSlot].push({ ...it, isAI: true });
+    if (saveToMenu) state.savedFoods.unshift({ ...it, cuisine: 'My Saved', isSaved: true, isAI: true });
+  });
+  state.scanState.results = []; state.scanState.textInput = '';
+  saveState(); showToast(`Logged ${picked.length} item(s)!`); switchTab('today');
+}
+
+function submitCoachForm(e) {
+  e.preventDefault();
+  const inp = document.getElementById('coachInput');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  sendCoachMessage(q);
+}
+
+async function sendCoachMessage(q) {
+  state.coachChat.push({ role: 'user', text: q });
+  render();
+  const box = document.getElementById('coachMessages');
+  if (box) box.scrollTop = box.scrollHeight;
+
+  const m = getMetrics();
+  const t = getDayTotals(state.selectedDate);
+  const ctx = `User: ${state.profile.name}, ${state.profile.weightKg}kg -> ${state.profile.targetWeightKg}kg (${m.mode}, ${m.delta} kcal/day, ~${m.estWeeks} wks). Role: ${state.profile.role}. Budget: ₹${state.profile.dailyBudgetINR}/day. BMI: ${m.bmi} (${m.icmrCat}). Today eaten: ${t.calories}/${m.targetCalories} kcal, P ${t.protein}/${m.proteinG}g, C ${t.carbs}/${m.carbsG}g, F ${t.fat}/${m.fatG}g.`;
+
+  try {
+    const reply = await callGemini([{ text: `You are ThaliTrack AI Coach, a concise, motivating Indian nutrition & fitness coach. Context: ${ctx}\nUser question: ${q}\nReply in 3-5 crisp lines with specific Indian/global foods & ₹-friendly portions.` }], false);
+    state.coachChat.push({ role: 'assistant', text: reply });
+  } catch {
+    // Realistic offline coach fallback
+    const rem = m.targetCalories - t.calories;
+    const remP = Math.max(0, Math.round(m.proteinG - t.protein));
+    const reply = m.mode === 'gain'
+      ? `To reach ${state.profile.targetWeightKg} kg in ~${m.estWeeks} weeks (${m.delta >= 0 ? '+' : ''}${m.delta} kcal/d), you have ${Math.max(0, rem)} kcal and ${remP}g protein left today.\nEasy ₹-friendly options: 2 tbsp Peanut Butter + 1 Banana + 250ml Toned Milk (~340 kcal), or 45g Boiled Soya Chunks + 2 Phulkas (~335 kcal, 29g P).`
+      : `For your ${state.profile.weightKg}→${state.profile.targetWeightKg} kg plan (${m.targetCalories} kcal/d), you have ${Math.max(0, rem)} kcal and ${remP}g protein remaining today.\nTry 150g Hung Curd / Greek Yogurt, 6 Steamed Chicken Momos (351 kcal, 20g P), or 2-Egg Omelette + 2 Phulkas.`;
+    state.coachChat.push({ role: 'assistant', text: reply });
+  }
+  saveState(); render();
+  const box2 = document.getElementById('coachMessages');
+  if (box2) box2.scrollTop = box2.scrollHeight;
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = u; a.download = `thalitrack-backup-${getTodayISO()}.json`; a.click();
+  URL.revokeObjectURL(u); showToast('Backup exported!');
+}
+document.getElementById('jsonImportInput').addEventListener('change', e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      state = { ...structuredClone(DEFAULT_STATE), ...d };
+      applyTheme(); saveState(); showToast('Backup imported!'); render();
+    } catch { showToast('Invalid JSON file'); }
+  };
+  r.readAsText(f);
+});
+
+/*************************************************************************
+ * 13. MAIN RENDER & BOOT
+ *************************************************************************/
+function render() {
+  const vc = document.getElementById('viewContainer');
+  if (state.activeTab === 'today') vc.innerHTML = renderToday();
+  else if (state.activeTab === 'menu') vc.innerHTML = renderMenu();
+  else if (state.activeTab === 'scan') vc.innerHTML = renderScan();
+  else if (state.activeTab === 'coach') vc.innerHTML = renderCoach();
+  else if (state.activeTab === 'profile') vc.innerHTML = renderProfile();
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const active = btn.dataset.tab === state.activeTab;
+    btn.classList.toggle('text-[#14532d]', active && !state.darkMode);
+    btn.classList.toggle('text-emerald-400', active && state.darkMode);
+    btn.classList.toggle('text-slate-400', !active);
+  });
+  if (window.lucide) lucide.createIcons();
+}
+
+document.querySelectorAll('.nav-btn, .nav-fab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+window.addEventListener('load', () => { applyTheme(); render(); });
+</script>
+</body>
+</html>
